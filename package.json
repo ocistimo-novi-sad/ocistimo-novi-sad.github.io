@@ -16,7 +16,7 @@
     "node": ">=22.0.0"
   },
   "dependencies": {
-    "firebase": "^13.1.0",
+    "firebase": "^13.4.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.63.0",
     "react": "^19.3.1",

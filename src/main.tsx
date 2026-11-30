@@ -6,6 +6,9 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { startAnalyticsIfConsented } from './services/analytics';
 
 startAnalyticsIfConsented();
+import { startCrashlytics } from './services/crashlytics';
+
+startCrashlytics();
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element not found');

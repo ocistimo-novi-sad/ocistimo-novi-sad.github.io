@@ -9,6 +9,10 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_APP_ID?: string;
   readonly VITE_FIREBASE_MEASUREMENT_ID?: string;
   readonly VITE_BASE_PATH?: string;
+  /** "true" only in the production site build (deploy.yml), see services/crashlytics.ts. */
+  readonly VITE_CRASHLYTICS_ENABLED?: string;
+  /** Build identifier sent to Crashlytics; deploy.yml sets it to the commit SHA. */
+  readonly VITE_APP_VERSION?: string;
 }
 
 interface ImportMeta {
