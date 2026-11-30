@@ -232,7 +232,7 @@ export function MapCanvas() {
   const handleReportSelect = useCallback(
     (report: (typeof filteredReports)[number]) => {
       if (composeOpen) return;
-      selectReport(report);
+      selectReport(report, { source: 'map' });
     },
     [composeOpen, selectReport],
   );

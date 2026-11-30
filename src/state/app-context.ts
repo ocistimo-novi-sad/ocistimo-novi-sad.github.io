@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import type { Map as LeafletMap } from 'leaflet';
 import type { useAuth } from '../hooks/useAuth';
 import type { DataPhase } from '../hooks/useReports';
+import type { ReportViewSource } from '../services/analytics';
 import type {
   ActionScope,
   Category,
@@ -86,7 +87,11 @@ export interface AppContextValue {
   relatedAction: CleanupAction | null;
   actionReports: Report[];
 
-  selectReport: (report: Report, options?: { fly?: boolean; fromDetail?: boolean }) => void;
+  /** `source` counts the view in analytics; leave it out for moderation views. */
+  selectReport: (
+    report: Report,
+    options?: { fly?: boolean; fromDetail?: boolean; source?: ReportViewSource },
+  ) => void;
   showReportOnMap: (report: Report) => void;
   selectAction: (action: CleanupAction, options?: { fly?: boolean; fromDetail?: boolean }) => void;
   clearSelection: () => void;

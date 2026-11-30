@@ -1422,3 +1422,34 @@
   justify-content: space-between;
   gap: 8px;
 }
+
+/* --- Analytics consent (#193) -------------------------------------------- */
+
+/* Above the panels and drawer, below dialogs and the first-visit guide. */
+.consent {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: calc(var(--z-modal) - 1);
+  display: grid;
+  gap: 10px;
+  width: min(400px, calc(100vw - 32px));
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+  animation: pop-in var(--dur-2) var(--ease);
+}
+
+.consent__text {
+  color: var(--ink);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.consent__row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

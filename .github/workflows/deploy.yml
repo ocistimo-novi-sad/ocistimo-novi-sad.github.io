@@ -62,6 +62,8 @@ jobs:
           VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
           VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          # Google Analytics (#193). Production only; without it analytics stays off.
+          VITE_FIREBASE_MEASUREMENT_ID: ${{ vars.VITE_FIREBASE_MEASUREMENT_ID }}
           # Crashlytics runs only in this build (#197); it also turns on source maps.
           VITE_CRASHLYTICS_ENABLED: 'true'
           VITE_APP_VERSION: ${{ github.sha }}

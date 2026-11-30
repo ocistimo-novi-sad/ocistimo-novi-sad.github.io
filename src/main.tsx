@@ -3,6 +3,9 @@ import 'leaflet/dist/leaflet.css';
 import './styles/index.css';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { startAnalyticsIfConsented } from './services/analytics';
+
+startAnalyticsIfConsented();
 import { startCrashlytics } from './services/crashlytics';
 
 startCrashlytics();
