@@ -38,6 +38,10 @@ export function InfoDialog() {
           </a>
           .
         </p>
+
+        <p>
+          Za sva pitanja, predloge za poboljsanja ili prijavu problema (bugs) na sajtu, pišite na <a href="mailto:kukaimotika.kontakt@gmail.com">kukaimotika.kontakt@gmail.com</a>.
+        </p>
       </div>
 
       <ol className="info-steps">
