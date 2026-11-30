@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react';
 import { useIsMobile } from '../hooks/useMediaQuery';
+import { track } from '../services/analytics';
 import { useApp } from '../state/app-context';
 
 const STORAGE_KEY = 'kim-guide-done';
@@ -85,6 +86,14 @@ export function FirstVisitGuide() {
     setStep(null);
   };
   const last = step === STEPS.length - 1;
+  const skip = () => {
+    track('guide_skip', { step: step + 1 });
+    finish();
+  };
+  const done = () => {
+    track('guide_finish');
+    finish();
+  };
 
   // The bubble goes on the side of the highlighted element with more room.
   let bubbleStyle: CSSProperties = { top: '30%' };
@@ -116,13 +125,13 @@ export function FirstVisitGuide() {
         </p>
         <p className="guide__text">{STEPS[step].text}</p>
         <div className="guide__row">
-          <button type="button" className="btn btn--quiet btn--sm" onClick={finish}>
+          <button type="button" className="btn btn--quiet btn--sm" onClick={skip}>
             Preskoči
           </button>
           <button
             type="button"
             className="btn btn--primary btn--sm"
-            onClick={() => (last ? finish() : setStep(step + 1))}
+            onClick={() => (last ? done() : setStep(step + 1))}
             autoFocus
           >
             {last ? 'Gotovo' : 'Dalje'}

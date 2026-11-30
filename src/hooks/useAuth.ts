@@ -8,6 +8,7 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
+import { track } from '../services/analytics';
 import { auth, isFirebaseConfigured } from '../services/firebase';
 import {
   ensureProfile,
@@ -84,10 +85,15 @@ export function useAuth() {
       },
     );
 
-    void getRedirectResult(auth).catch((error: unknown) => {
-      if (cancelled) return;
-      setSignInError(toSerbianError(error, 'Logovanje nije uspelo.'));
-    });
+    void getRedirectResult(auth)
+      .then((result) => {
+        // Back from Google's page after a blocked pop-up (see signIn).
+        if (result) track('login', { method: 'google' });
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setSignInError(toSerbianError(error, 'Logovanje nije uspelo.'));
+      });
 
     return () => {
       cancelled = true;
@@ -105,6 +111,7 @@ export function useAuth() {
 
     try {
       await signInWithPopup(auth, provider);
+      track('login', { method: 'google' });
     } catch (error) {
       const code = errorCode(error);
       if (code === 'auth/popup-blocked') {

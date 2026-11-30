@@ -78,7 +78,7 @@ export function MyReportsPanel() {
 
   const open = (report: Report) => {
     closeModal();
-    selectReport(report);
+    selectReport(report, { source: 'my_reports' });
   };
 
   let body;

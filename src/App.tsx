@@ -4,6 +4,7 @@ import { ActionDetail } from './components/ActionDetail';
 import { AdminPanel } from './components/admin/AdminPanel';
 import { ActionFormDialog } from './components/admin/ActionFormDialog';
 import { ComposeDrawer } from './components/ComposeDrawer';
+import { ConsentBanner } from './components/ConsentBanner';
 import { DiscoveryPanel } from './components/DiscoveryPanel';
 import { FirstVisitGuide } from './components/FirstVisitGuide';
 import { Header } from './components/Header';
@@ -98,6 +99,7 @@ function AppShell() {
 
       <MobileTabBar />
       <FirstVisitGuide />
+      <ConsentBanner />
       <Toasts />
       <ModalHost />
     </div>

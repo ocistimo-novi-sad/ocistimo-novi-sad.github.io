@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Flag, TriangleAlert } from 'lucide-react';
 import { FLAG_REASONS } from '../../config';
+import { track } from '../../services/analytics';
 import { toSerbianError } from '../../services/errors';
 import { createFlag } from '../../services/flags';
 import { useApp } from '../../state/app-context';
@@ -21,6 +22,7 @@ export function FlagDialog({ reportId }: { reportId: string }) {
     setError(null);
     try {
       await createFlag(reportId, reason, note.trim());
+      track('flag_submit');
       notify('success', 'Oznaka je poslata administratorima.');
       closeModal();
     } catch (flagError) {
