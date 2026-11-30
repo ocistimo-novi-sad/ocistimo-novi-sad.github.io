@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { RefreshCw, TriangleAlert } from 'lucide-react';
 import { EmptyState } from './ui/EmptyState';
+import { flushCrashlytics, reportError } from '../services/crashlytics';
 
 /**
  * Catches a render error anywhere below it. Without it React unmounts the whole
@@ -16,6 +17,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error(error, info.componentStack);
+    // React already caught it, so Crashlytics would not see it on its own.
+    reportError(error, { source: 'error-boundary', componentStack: info.componentStack ?? '' });
   }
 
   render() {
@@ -30,7 +33,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
             <button
               type="button"
               className="btn btn--primary"
-              onClick={() => window.location.reload()}
+              onClick={() => {
+                void flushCrashlytics().finally(() => window.location.reload());
+              }}
             >
               <RefreshCw size={16} aria-hidden="true" />
               Osveži
