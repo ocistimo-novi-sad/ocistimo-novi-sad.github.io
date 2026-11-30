@@ -60,7 +60,8 @@ interface Loaded {
 
 let loading: Promise<Loaded | null> | null = null;
 
-function start(): Promise<Loaded | null> {
+/** Loads and initializes the SDK once; later calls return the same promise. */
+function load(): Promise<Loaded | null> {
   if (!analyticsEnabled || !app) return Promise.resolve(null);
   const firebaseApp = app;
   loading ??= (async () => {
@@ -81,15 +82,18 @@ function start(): Promise<Loaded | null> {
     console.warn('[Kuka i Motika] Analytics did not start', error);
     return null;
   });
+  return loading;
+}
 
-  // Accepted again after "Isključi" in the same visit.
-  return loading.then((loaded) => {
-    if (loaded) {
-      loaded.sdk.setConsent({ analytics_storage: 'granted' });
-      loaded.sdk.setAnalyticsCollectionEnabled(loaded.analytics, true);
-    }
-    return loaded;
-  });
+/**
+ * Called when the visitor accepts. Collection is on right after the first
+ * load; turning it back on is only needed after "Isključi" in the same visit.
+ */
+async function start(): Promise<void> {
+  const loaded = await load();
+  if (!loaded) return;
+  loaded.sdk.setConsent({ analytics_storage: 'granted' });
+  loaded.sdk.setAnalyticsCollectionEnabled(loaded.analytics, true);
 }
 
 async function stop(): Promise<void> {
@@ -101,7 +105,7 @@ async function stop(): Promise<void> {
 
 /** Starts analytics on page load for a visitor who already accepted. */
 export function startAnalyticsIfConsented(): void {
-  if (readConsent() === 'granted') void start();
+  if (readConsent() === 'granted') void load();
 }
 
 /**
@@ -135,7 +139,7 @@ export function track<Name extends keyof AnalyticsEvents>(
     if (import.meta.env.DEV) console.debug('[analytics]', name, params ?? {});
     return;
   }
-  void start().then((loaded) => {
+  void load().then((loaded) => {
     if (loaded) loaded.sdk.logEvent(loaded.analytics, name as string, params);
   });
 }
