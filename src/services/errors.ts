@@ -1,3 +1,5 @@
+import { reportError } from './crashlytics';
+
 export class AppError extends Error {
   readonly code: string;
 
@@ -61,6 +63,21 @@ const MESSAGES: Record<string, string> = {
   'storage/canceled': 'Otpremanje fotografije je prekinuto.',
 };
 
+/**
+ * Codes caused by the visitor's own choice or input, not by a fault on the
+ * site. They are expected, so they are not sent to Crashlytics.
+ */
+const EXPECTED_CODES = new Set([
+  'unauthenticated',
+  'auth/popup-closed-by-user',
+  'auth/cancelled-popup-request',
+  'auth/popup-blocked',
+  'storage/type',
+  'storage/too-large',
+  'storage/canceled',
+  'storage/unauthenticated',
+]);
+
 /** User-facing text for a Firestore request that never answered. */
 export const TIMEOUT_MESSAGE = MESSAGES.timeout;
 
@@ -71,6 +88,7 @@ export const TIMEOUT_MESSAGE = MESSAGES.timeout;
 export function toSerbianError(error: unknown, fallback: string): string {
   const code = errorCode(error);
   console.error(`[Kuka i Motika] ${code}`, error);
+  if (!EXPECTED_CODES.has(code)) reportError(error, { source: 'handled', code });
   if (error instanceof AppError) return error.message;
   if (MESSAGES[code]) return MESSAGES[code];
 
