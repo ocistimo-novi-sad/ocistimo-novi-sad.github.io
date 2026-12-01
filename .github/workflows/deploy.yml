@@ -95,6 +95,50 @@ jobs:
             find dist -name '*.map' -delete
           fi
 
+      # Google sign-in helper pages served from our own domain (#206). With
+      # authDomain on firebaseapp.com, browsers that partition storage lose the
+      # redirect state ("missing initial state"). The pages and scripts are the
+      # same for every project (the config arrives in the URL); only init.json
+      # is ours. They are fetched on every deploy, so they follow Firebase's
+      # current version. A failed download stops the deploy instead of
+      # publishing a site with broken sign-in.
+      # They take effect once VITE_FIREBASE_AUTH_DOMAIN is this site's domain;
+      # until then nothing loads them (see docs/firebase-deploy.md).
+      - name: Add Firebase Auth helper pages
+        env:
+          HELPER_ORIGIN: https://${{ vars.VITE_FIREBASE_PROJECT_ID }}.firebaseapp.com
+          FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+        run: |
+          set -euo pipefail
+          : "${FIREBASE_PROJECT_ID:?}" "${FIREBASE_API_KEY:?}" "${FIREBASE_AUTH_DOMAIN:?}"
+          mkdir -p dist/__/auth dist/__/firebase
+          fetch() { curl -fsSL --retry 3 --retry-all-errors -o "dist/__/auth/$2" "$HELPER_ORIGIN/__/auth/$1"; }
+          # Pages serves an extensionless file as application/octet-stream, so
+          # the two pages get .html; Pages answers /__/auth/handler from handler.html.
+          fetch handler handler.html
+          fetch iframe iframe.html
+          fetch handler.js handler.js
+          fetch iframe.js iframe.js
+          fetch experiments.js experiments.js
+          grep -q 'fireauth.oauthhelper' dist/__/auth/handler.html
+          grep -q 'fireauth.iframe' dist/__/auth/iframe.html
+          # Firebase Hosting would serve this; the handler reads it to check the API key.
+          jq -n \
+            --arg apiKey "$FIREBASE_API_KEY" \
+            --arg authDomain "$FIREBASE_AUTH_DOMAIN" \
+            --arg projectId "$FIREBASE_PROJECT_ID" \
+            --arg storageBucket "$FIREBASE_STORAGE_BUCKET" \
+            --arg messagingSenderId "$FIREBASE_MESSAGING_SENDER_ID" \
+            --arg appId "$FIREBASE_APP_ID" \
+            '{apiKey: $apiKey, authDomain: $authDomain, projectId: $projectId, storageBucket: $storageBucket, messagingSenderId: $messagingSenderId, appId: $appId}' \
+            > dist/__/firebase/init.json
+          ls -l dist/__/auth dist/__/firebase
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 

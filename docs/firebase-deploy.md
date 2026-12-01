@@ -128,6 +128,35 @@ Ovo su promenljive, ne tajne: bez Workload Identity uslova iz koraka 1 ne vrede 
 
 Actions → **Firebase deploy** → **Run workflow** → `staging`. Za `prod` workflow pokreni sa grane `main`.
 
+## Google prijava preko našeg domena (produkcija)
+
+Pri Google prijavi Firebase otvara pomoćnu stranicu na `authDomain`. Ako je to `ocistimo-novi-sad.firebaseapp.com`, a sajt je na `ocistimo-novi-sad.github.io`, pregledači sa odvojenom memorijom za druge domene (Safari, novije verzije Chrome-a i Firefox-a) mogu da izgube stanje prijave pri preusmeravanju. Korisnik onda vidi „missing initial state“ (#206).
+
+Zato [deploy.yml](../.github/workflows/deploy.yml), u koraku „Add Firebase Auth helper pages“, pri svakom deploy-u preuzima Firebase-ove pomoćne stranice u `dist/__/auth/` i pravi `dist/__/firebase/init.json`. Stranice su iste za svaki projekat i ne čuvaju se u repou. Koriste se tek kada je `VITE_FIREBASE_AUTH_DOMAIN` = `ocistimo-novi-sad.github.io`. Do tada samo stoje na sajtu.
+
+Staging (Vercel) i `npm run dev` ostaju na `project-7fe611ea-b32a-4a6e-85d.firebaseapp.com`.
+
+### Uključivanje (jednom, ovim redom)
+
+1. Deploy sa koracima iz #206 je na produkciji. Provera:
+   ```sh
+   curl -sI https://ocistimo-novi-sad.github.io/__/auth/handler   # 200, content-type: text/html
+   curl -sI https://ocistimo-novi-sad.github.io/__/auth/iframe    # 200, content-type: text/html
+   curl -s  https://ocistimo-novi-sad.github.io/__/firebase/init.json
+   ```
+2. Google Cloud konzola, projekat `ocistimo-novi-sad` → APIs & Services → Credentials → „Web client (auto created by Google Service)“:
+   - **Authorized redirect URIs:** dodaj `https://ocistimo-novi-sad.github.io/__/auth/handler`. Postojeći `https://ocistimo-novi-sad.firebaseapp.com/__/auth/handler` ostaje, zbog vraćanja na staro.
+   - **Authorized JavaScript origins:** treba da sadrži `https://ocistimo-novi-sad.github.io`.
+3. Firebase konzola → Authentication → Settings → **Authorized domains:** treba da sadrži `ocistimo-novi-sad.github.io`.
+4. GitHub → Settings → Secrets and variables → Actions → Variables: `VITE_FIREBASE_AUTH_DOMAIN` = `ocistimo-novi-sad.github.io`.
+5. Actions → **Deploy to GitHub Pages** → **Run workflow** (grana `main`), jer se varijabla ugrađuje u build.
+
+Ako se korak 4 uradi pre koraka 1–3, prijava na produkciji prestaje da radi svima.
+
+### Vraćanje na staro
+
+`VITE_FIREBASE_AUTH_DOMAIN` = `ocistimo-novi-sad.firebaseapp.com`, pa ponovo **Run workflow**. Pomoćne stranice mogu da ostanu na sajtu.
+
 ## Ručno objavljivanje (rezerva)
 
 Ako GitHub Actions ne radi, isto se objavljuje lokalno:
