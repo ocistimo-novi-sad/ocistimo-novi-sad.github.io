@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   GoogleAuthProvider,
-  getRedirectResult,
   onAuthStateChanged,
   signInWithPopup,
-  signInWithRedirect,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -17,7 +15,7 @@ import {
   type ProfileIdentity,
 } from '../services/profile';
 import { fetchRole } from '../services/roles';
-import { AppError, errorCode, toSerbianError } from '../services/errors';
+import { AppError, toSerbianError } from '../services/errors';
 import type { UserRole } from '../types';
 
 function identityOf(user: User): ProfileIdentity {
@@ -85,16 +83,6 @@ export function useAuth() {
       },
     );
 
-    void getRedirectResult(auth)
-      .then((result) => {
-        // Back from Google's page after a blocked pop-up (see signIn).
-        if (result) track('login', { method: 'google' });
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        setSignInError(toSerbianError(error, 'Logovanje nije uspelo.'));
-      });
-
     return () => {
       cancelled = true;
       unsubscribe();
@@ -109,22 +97,16 @@ export function useAuth() {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
 
+    // Pop-up only, no signInWithRedirect fallback (#206). The redirect goes
+    // through firebaseapp.com, another domain than the site, and browsers that
+    // partition storage lose its state ("missing initial state"). A blocked
+    // pop-up shows its own message (services/errors.ts) asking to allow it.
     try {
       await signInWithPopup(auth, provider);
       track('login', { method: 'google' });
     } catch (error) {
-      const code = errorCode(error);
-      if (code === 'auth/popup-blocked') {
-        try {
-          await signInWithRedirect(auth, provider);
-        } catch (redirectError) {
-          setSignInError(toSerbianError(redirectError, 'Logovanje nije uspelo.'));
-          throw redirectError;
-        }
-      } else {
-        setSignInError(toSerbianError(error, 'Logovanje nije uspelo.'));
-        throw error;
-      }
+      setSignInError(toSerbianError(error, 'Logovanje nije uspelo.'));
+      throw error;
     } finally {
       setSigningIn(false);
     }

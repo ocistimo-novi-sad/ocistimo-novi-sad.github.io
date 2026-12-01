@@ -267,7 +267,7 @@ Akcije menjaju moderatori i administratori; status može da se postavi na bilo k
   3. Aplikacija čuva Google ime, profilnu sliku i adresu e-pošte. Na tu adresu stižu obaveštenja.
   4. Pri prvom logovanju otvara se dijalog „Lični podaci“ sa poljem „Javno ime“. Ime je obavezno i koristi se kao ime autora svih prijava i akcija; kasnije se menja iz menija naloga. Imena koja liče na oznake tima („Moderator“, „Administrator“, „Admin“, „Moderacija“, „Administracija“, „Kuka i Motika“) nisu dozvoljena.
   5. Ako je prijava pokrenuta iz neke radnje, ta radnja se nastavlja (otvara se forma za prijavu ili prozor za prijavu sadržaja).
-- **Alternativno:** ako pregledač blokira iskačući prozor, prijava se obavlja preusmeravanjem na Google stranicu.
+- **Alternativno:** ako pregledač blokira iskačući prozor, prikazuje se poruka „Pregledač je blokirao prozor za logovanje. Dozvoli iskačuće prozore za ovaj sajt.“ Posle toga posetilac dozvoljava iskačuće prozore i pokušava ponovo. Prijava preusmeravanjem na Google stranicu se ne koristi, jer u pregledačima koji odvajaju memoriju za druge domene puca sa greškom „missing initial state“ (#206).
 
 ---
 
