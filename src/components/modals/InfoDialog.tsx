@@ -1,5 +1,5 @@
-import { Map, MessageSquarePlus } from 'lucide-react';
-import { APP } from '../../config';
+import { CirclePlay, CircleQuestionMark, Compass, Map, MessageSquarePlus } from 'lucide-react';
+import { APP, HELP } from '../../config';
 import { FeedbackLinks } from '../FeedbackLinks';
 import { useAnalyticsConsent } from '../../hooks/useAnalyticsConsent';
 import { useIsMobile } from '../../hooks/useMediaQuery';
@@ -42,10 +42,6 @@ export function InfoDialog() {
           </a>
           .
         </p>
-
-        <p>
-          Za sva pitanja, predloge za poboljšanja ili prijavu problema (bugs) na sajtu, piši na <a href="mailto:kukaimotika.kontakt@gmail.com">kukaimotika.kontakt@gmail.com</a>.
-        </p>
       </div>
 
       <ol className="info-steps">
@@ -71,18 +67,38 @@ export function InfoDialog() {
         </li>
       </ol>
 
-      {isMobile ? (
-        <button
-          type="button"
-          className="link-btn info-guide"
-          onClick={() => {
-            closeModal();
-            window.dispatchEvent(new Event(GUIDE_EVENT));
-          }}
-        >
-          Pokreni kratak vodič kroz aplikaciju
-        </button>
-      ) : null}
+      <div className="info-block info-help">
+        <h4>Treba ti pomoć?</h4>
+        <ul className="info-help__list">
+          <li>
+            <a href={HELP.video} target="_blank" rel="noreferrer" className="link-btn">
+              <CirclePlay size={14} aria-hidden="true" />
+              Pogledaj video uputstvo
+            </a>
+          </li>
+          <li>
+            <a href={HELP.center} target="_blank" rel="noreferrer" className="link-btn">
+              <CircleQuestionMark size={14} aria-hidden="true" />
+              Pomoć
+            </a>
+          </li>
+          {isMobile ? (
+            <li>
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => {
+                  closeModal();
+                  window.dispatchEvent(new Event(GUIDE_EVENT));
+                }}
+              >
+                <Compass size={14} aria-hidden="true" />
+                Pokreni kratak vodič kroz aplikaciju
+              </button>
+            </li>
+          ) : null}
+        </ul>
+      </div>
 
       <div className="info-block">
         <h4>Podaci i privatnost</h4>

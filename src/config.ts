@@ -21,6 +21,12 @@ export const APP = {
   openStreetMap: 'https://www.openstreetmap.org',
 } as const;
 
+/** Help for visitors: the UserJot help center and a short video tutorial. */
+export const HELP = {
+  center: 'https://kukaimotika.userjot.com/help',
+  video: 'https://youtube.com/shorts/rx3ETk6yLMQ',
+} as const;
+
 /** Public UserJot pages: feedback board, roadmap and changelog. */
 export const FEEDBACK_LINKS = [
   { label: 'Predlozi', href: 'https://kukaimotika.userjot.com/feedback' },

@@ -271,8 +271,8 @@ export function ActionsPanel() {
         </span>
       </div>
 
-      <nav className="panel__links" aria-label="Predlozi i razvoj sajta">
-        <FeedbackLinks />
+      <nav className="panel__links" aria-label="Pomoć, predlozi i razvoj sajta">
+        <FeedbackLinks withHelp />
       </nav>
     </section>
   );

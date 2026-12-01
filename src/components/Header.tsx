@@ -30,8 +30,8 @@ export function Header() {
           type="button"
           className="btn btn--icon btn--quiet"
           onClick={() => openModal({ kind: 'info' })}
-          aria-label="O projektu"
-          title="O projektu"
+          aria-label="O projektu i pomoć"
+          title="O projektu i pomoć"
         >
           <Info size={16} aria-hidden="true" />
         </button>
