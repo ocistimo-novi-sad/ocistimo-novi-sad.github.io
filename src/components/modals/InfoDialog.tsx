@@ -1,5 +1,6 @@
-import { Map } from 'lucide-react';
+import { Map, MessageSquarePlus } from 'lucide-react';
 import { APP } from '../../config';
+import { FeedbackLinks } from '../FeedbackLinks';
 import { useAnalyticsConsent } from '../../hooks/useAnalyticsConsent';
 import { useIsMobile } from '../../hooks/useMediaQuery';
 import { consentUiEnabled } from '../../services/analytics';
@@ -43,7 +44,7 @@ export function InfoDialog() {
         </p>
 
         <p>
-          Za sva pitanja, predloge za poboljsanja ili prijavu problema (bugs) na sajtu, pišite na <a href="mailto:kukaimotika.kontakt@gmail.com">kukaimotika.kontakt@gmail.com</a>.
+          Za sva pitanja, predloge za poboljšanja ili prijavu problema (bugs) na sajtu, piši na <a href="mailto:kukaimotika.kontakt@gmail.com">kukaimotika.kontakt@gmail.com</a>.
         </p>
       </div>
 
@@ -122,6 +123,11 @@ export function InfoDialog() {
           autorska prava
         </a>
       </p>
+
+      <nav className="info-links info-links--feedback" aria-label="Predlozi i razvoj sajta">
+        <MessageSquarePlus size={13} aria-hidden="true" />
+        Predlozi i razvoj: <FeedbackLinks />
+      </nav>
     </Modal>
   );
 }

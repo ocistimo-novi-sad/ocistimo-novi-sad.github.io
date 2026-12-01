@@ -8,6 +8,7 @@ import { ImpactSummary } from './ImpactSummary';
 import { LayerSwitch } from './LayerSwitch';
 import { NearMeButton } from './NearMeButton';
 import { LoadMoreButton, ReportList } from './ReportList';
+import { FeedbackLinks } from './FeedbackLinks';
 
 export function DiscoveryPanel() {
   const {
@@ -99,6 +100,10 @@ export function DiscoveryPanel() {
           Prijavi problem
         </button>
       </div>
+
+      <nav className="panel__links" aria-label="Predlozi i razvoj sajta">
+        <FeedbackLinks />
+      </nav>
     </section>
   );
 }

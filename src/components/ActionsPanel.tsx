@@ -24,6 +24,7 @@ import { SEARCH_PLACEHOLDER, SearchInput } from './FiltersBar';
 import { LayerSwitch } from './LayerSwitch';
 import { NearMeButton } from './NearMeButton';
 import { EmptyState } from './ui/EmptyState';
+import { FeedbackLinks } from './FeedbackLinks';
 
 function ActionCard({
   action,
@@ -269,6 +270,10 @@ export function ActionsPanel() {
           prijava iz zajednice.
         </span>
       </div>
+
+      <nav className="panel__links" aria-label="Predlozi i razvoj sajta">
+        <FeedbackLinks />
+      </nav>
     </section>
   );
 }

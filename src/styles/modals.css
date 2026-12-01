@@ -325,6 +325,12 @@
   font-size: var(--text-xs);
 }
 
+/* Sits right under the map credits; one dividing line is enough. */
+.info-links + .info-links--feedback {
+  padding-top: 6px;
+  border-top: 0;
+}
+
 .info-links a {
   text-decoration: underline;
   text-underline-offset: 2px;

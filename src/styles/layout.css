@@ -435,6 +435,26 @@
   line-height: 1.4;
 }
 
+/* Feedback / roadmap / updates links, a second line under .panel__foot. */
+.panel__links {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px 9px;
+  color: var(--muted-2);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.panel__links a {
+  color: var(--forest);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
 .panel__intro {
   color: var(--muted);
   font-size: var(--text-xs);

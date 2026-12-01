@@ -21,6 +21,13 @@ export const APP = {
   openStreetMap: 'https://www.openstreetmap.org',
 } as const;
 
+/** Public UserJot pages: feedback board, roadmap and changelog. */
+export const FEEDBACK_LINKS = [
+  { label: 'Predlozi', href: 'https://kukaimotika.userjot.com/feedback' },
+  { label: 'Plan razvoja', href: 'https://kukaimotika.userjot.com/roadmap' },
+  { label: 'Novosti', href: 'https://kukaimotika.userjot.com/updates' },
+] as const;
+
 export interface CategoryMeta {
   id: Category;
   label: string;
