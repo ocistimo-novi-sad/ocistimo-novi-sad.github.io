@@ -15,9 +15,8 @@ import {
   type ProfileIdentity,
 } from '../services/profile';
 import { fetchRole } from '../services/roles';
-import { AppError, errorCode, toSerbianError } from '../services/errors';
-import { identifyFeedbackUser, logoutFeedbackUser } from '../services/userjot';
 import { AppError, toSerbianError } from '../services/errors';
+import { identifyFeedbackUser, logoutFeedbackUser } from '../services/userjot';
 import type { UserRole } from '../types';
 
 function identityOf(user: User): ProfileIdentity {
