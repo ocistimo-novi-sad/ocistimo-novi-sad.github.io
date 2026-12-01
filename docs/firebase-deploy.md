@@ -130,28 +130,38 @@ Actions → **Firebase deploy** → **Run workflow** → `staging`. Za `prod` wo
 
 ## Google prijava preko našeg domena (produkcija)
 
-Pri Google prijavi Firebase otvara pomoćnu stranicu na `authDomain`. Ako je to `ocistimo-novi-sad.firebaseapp.com`, a sajt je na `ocistimo-novi-sad.github.io`, pregledači sa odvojenom memorijom za druge domene (Safari, novije verzije Chrome-a i Firefox-a) mogu da izgube stanje prijave pri preusmeravanju. Korisnik onda vidi „missing initial state“ (#206).
+Produkcija je na **kukaimotika.com**: custom domen na GitHub Pages, ispred kog je Cloudflare. `ocistimo-novi-sad.github.io` preusmerava (301) na kukaimotika.com.
 
-Zato [deploy.yml](../.github/workflows/deploy.yml), u koraku „Add Firebase Auth helper pages“, pri svakom deploy-u preuzima Firebase-ove pomoćne stranice u `dist/__/auth/` i pravi `dist/__/firebase/init.json`. Stranice su iste za svaki projekat i ne čuvaju se u repou. Koriste se tek kada je `VITE_FIREBASE_AUTH_DOMAIN` = `ocistimo-novi-sad.github.io`. Do tada samo stoje na sajtu.
+Pri Google prijavi Firebase otvara pomoćnu stranicu na `authDomain`. Ako je to `ocistimo-novi-sad.firebaseapp.com`, a sajt je na `kukaimotika.com`, pregledači sa odvojenom memorijom za druge domene (Safari, novije verzije Chrome-a i Firefox-a) mogu da izgube stanje prijave pri preusmeravanju. Korisnik onda vidi „missing initial state“ (#206).
+
+Zato [deploy.yml](../.github/workflows/deploy.yml), u koraku „Add Firebase Auth helper pages“, pri svakom deploy-u preuzima Firebase-ove pomoćne stranice u `dist/__/auth/` i pravi `dist/__/firebase/init.json`. Stranice su iste za svaki projekat i ne čuvaju se u repou. Koriste se tek kada je `VITE_FIREBASE_AUTH_DOMAIN` = `kukaimotika.com`. Do tada samo stoje na sajtu.
+
+`authDomain` mora biti domen na kome je korisnik, dakle `kukaimotika.com`, a ne `ocistimo-novi-sad.github.io`. Zahtev ka github.io bi se preusmerio na kukaimotika.com, pa bi pomoćna stranica bila na drugom domenu od onog koji SDK očekuje.
 
 Staging (Vercel) i `npm run dev` ostaju na `project-7fe611ea-b32a-4a6e-85d.firebaseapp.com`.
 
 ### Uključivanje (jednom, ovim redom)
 
-1. Deploy sa koracima iz #206 je na produkciji. Provera:
+1. **HTTPS obavezan.** Za pregledač su `http://kukaimotika.com` i `https://kukaimotika.com` različiti domeni, a SDK pomoćnu stranicu uvek otvara preko `https://`. Zato posetioci na http-u ne bi imali koristi od ove izmene.
+   - Cloudflare → kukaimotika.com → SSL/TLS → Edge Certificates → uključi **Always Use HTTPS**.
+   - U GitHub Pages podešavanjima ne uključuj „Enforce HTTPS“ dok je Cloudflare SSL režim „Flexible“, jer to pravi beskonačno preusmeravanje.
+   - Provera: `curl -sI http://kukaimotika.com/` → `301` na `https://kukaimotika.com/`.
+2. Deploy sa koracima iz #206 je na produkciji. Provera:
    ```sh
-   curl -sI https://ocistimo-novi-sad.github.io/__/auth/handler   # 200, content-type: text/html
-   curl -sI https://ocistimo-novi-sad.github.io/__/auth/iframe    # 200, content-type: text/html
-   curl -s  https://ocistimo-novi-sad.github.io/__/firebase/init.json
+   curl -sI https://kukaimotika.com/__/auth/handler   # 200, content-type: text/html
+   curl -sI https://kukaimotika.com/__/auth/iframe    # 200, content-type: text/html
+   curl -s  https://kukaimotika.com/__/auth/handler | grep fireauth.oauthhelper
+   curl -s  https://kukaimotika.com/__/firebase/init.json
    ```
-2. Google Cloud konzola, projekat `ocistimo-novi-sad` → APIs & Services → Credentials → „Web client (auto created by Google Service)“:
-   - **Authorized redirect URIs:** dodaj `https://ocistimo-novi-sad.github.io/__/auth/handler`. Postojeći `https://ocistimo-novi-sad.firebaseapp.com/__/auth/handler` ostaje, zbog vraćanja na staro.
-   - **Authorized JavaScript origins:** treba da sadrži `https://ocistimo-novi-sad.github.io`.
-3. Firebase konzola → Authentication → Settings → **Authorized domains:** treba da sadrži `ocistimo-novi-sad.github.io`.
-4. GitHub → Settings → Secrets and variables → Actions → Variables: `VITE_FIREBASE_AUTH_DOMAIN` = `ocistimo-novi-sad.github.io`.
-5. Actions → **Deploy to GitHub Pages** → **Run workflow** (grana `main`), jer se varijabla ugrađuje u build.
+   Treći red proverava da Cloudflare ne menja stranicu. Ako ne vrati ništa, isključi Rocket Loader za sajt (Speed → Optimization).
+3. Google Cloud konzola, projekat `ocistimo-novi-sad` → APIs & Services → Credentials → „Web client (auto created by Google Service)“:
+   - **Authorized redirect URIs:** dodaj `https://kukaimotika.com/__/auth/handler`. Postojeći `https://ocistimo-novi-sad.firebaseapp.com/__/auth/handler` ostaje, zbog vraćanja na staro.
+   - **Authorized JavaScript origins:** dodaj `https://kukaimotika.com`, ako ga nema.
+4. Firebase konzola → Authentication → Settings → **Authorized domains:** treba da sadrži `kukaimotika.com`.
+5. GitHub → Settings → Secrets and variables → Actions → Variables: `VITE_FIREBASE_AUTH_DOMAIN` = `kukaimotika.com`.
+6. Actions → **Deploy to GitHub Pages** → **Run workflow** (grana `main`), jer se varijabla ugrađuje u build.
 
-Ako se korak 4 uradi pre koraka 1–3, prijava na produkciji prestaje da radi svima.
+Ako se korak 5 uradi pre koraka 2–4, prijava na produkciji prestaje da radi svima.
 
 ### Vraćanje na staro
 
