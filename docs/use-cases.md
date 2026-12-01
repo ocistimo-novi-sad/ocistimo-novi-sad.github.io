@@ -670,6 +670,15 @@ sequenceDiagram
 - Obrisane ili zamenjene fotografije se brišu zajedno sa prijavom ili izmenom.
 - Ako se u formi za izmenu ništa ne promeni, ništa se i ne čuva: forma javi „Ništa nije promenjeno“, prijava ne ide ponovo na pregled i ne šalje se e-pošta. Isto važi i za izmenu moderatora.
 
+### 11.4 Statistika poseta (Google Analytics)
+
+- Pri prvom dolasku na dnu ekrana se pojavljuje pitanje o anonimnoj statistici poseta, sa dugmadima **Odbijam** i **Prihvatam**. Na telefonu stoji iznad donje trake i sklanja se dok je otvoren list sa detaljima ili formom. Pregledač pamti izbor.
+- Dok posetilac ne klikne „Prihvatam“, Google Analytics se ne učitava i ništa se ne šalje Google-u.
+- Izbor se menja u „O projektu“ → „Podaci i privatnost“ („Isključi statistiku“ / „Uključi statistiku“).
+- Beleži se samo: posete, otvaranje forme za prijavu, logovanje i prvo logovanje, poslata prijava (kategorija i broj fotografija), otvoreni detalji prijave (kategorija i odakle je otvorena: mapa, lista, deljeni link, akcija, „Moje prijave“), otvoreni detalji akcije (status), poslat dokaz sanacije, označen sporan sadržaj i završen ili preskočen vodič na telefonu.
+- Nikada se ne šalju ime, e-pošta, tekst prijave, tekst pretrage ni lokacija. Radnje moderatora i administratora se ne beleže.
+- Statistika radi samo na produkcijskom sajtu, ne na stagingu ni pri lokalnom radu. Lokalno se pitanje ipak prikazuje, a događaji se posle „Prihvatam“ samo ispisuju u konzolu pregledača.
+
 ---
 
 ## 12. Demo režim
@@ -681,4 +690,5 @@ Kada sajt nije povezan sa bazom, radi u demo režimu (oznaka **Demo** u zaglavlj
 - nova prijava se objavljuje odmah, ali samo u tom pregledaču, i niko drugi je ne vidi;
 - fotografije se ne otpremaju;
 - „Moje prijave“, prijava spornog sadržaja i sanacija nisu dostupni;
-- e-pošta se ne šalje.
+- e-pošta se ne šalje;
+- statistika poseta se ne šalje.

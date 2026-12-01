@@ -26,6 +26,8 @@ jobs:
   build:
     needs: firebase
     runs-on: ubuntu-latest
+    # Holds GCP_WIF_PROVIDER and GCP_DEPLOY_SA for the source map upload.
+    environment: firebase-prod
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -60,7 +62,38 @@ jobs:
           VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
           VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          # Google Analytics (#193). Production only; without it analytics stays off.
+          VITE_FIREBASE_MEASUREMENT_ID: ${{ vars.VITE_FIREBASE_MEASUREMENT_ID }}
+          # Crashlytics runs only in this build (#197); it also turns on source maps.
+          VITE_CRASHLYTICS_ENABLED: 'true'
+          VITE_APP_VERSION: ${{ github.sha }}
         run: npm run build
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      # Readable stack traces in Crashlytics. --clean deletes the .js.map files
+      # after the upload, so GitHub Pages never serves the source.
+      # Crashlytics for web is in preview: a failed upload only costs readable
+      # stack traces, so it must not block the site. The next step still
+      # removes the maps.
+      - name: Upload source maps to Crashlytics
+        continue-on-error: true
+        run: >-
+          npx --yes firebase-tools@15.37.0 crashlytics:sourcemap:upload
+          --project ocistimo-novi-sad
+          --app "${{ vars.VITE_FIREBASE_APP_ID }}"
+          --clean --debug dist
+
+      - name: Make sure no source maps get published
+        run: |
+          if find dist -name '*.map' | grep -q .; then
+            echo "Source maps left in dist:"; find dist -name '*.map'
+            find dist -name '*.map' -delete
+          fi
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

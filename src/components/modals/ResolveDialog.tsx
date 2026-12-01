@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CheckCircle2, ImageOff, TriangleAlert } from 'lucide-react';
 import { LIMITS } from '../../config';
 import { usePhotoUploads } from '../../hooks/usePhotoUploads';
+import { track } from '../../services/analytics';
 import { toSerbianError } from '../../services/errors';
 import { imagesEnabled, optimizedImageUrl } from '../../services/images';
 import { useApp } from '../../state/app-context';
@@ -60,6 +61,7 @@ export function ResolveDialog({ reportId }: { reportId: string }) {
 
     try {
       await submitReportResolution(report, upload.urls, note.trim());
+      track('resolution_submit');
       closeModal();
     } catch (submitError) {
       setError(

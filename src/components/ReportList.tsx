@@ -43,7 +43,7 @@ function ReportCard({
       id={`report-card-${report.id}`}
       className={`report-card${selected ? ' is-selected' : ''}${report.status === 'resolved' ? ' is-resolved' : ''}`}
       data-category={report.category}
-      onClick={() => selectReport(report)}
+      onClick={() => selectReport(report, { source: 'list' })}
       aria-pressed={selected}
     >
       <span className="report-card__media" data-category={report.category}>

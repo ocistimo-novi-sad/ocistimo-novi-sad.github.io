@@ -510,6 +510,18 @@
     bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   }
 
+  /* Just above the tab bar; out of the way while a sheet is open, back after. */
+  .consent {
+    right: 12px;
+    left: 12px;
+    bottom: calc(var(--tabbar-h) + 10px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+  }
+
+  .app.has-drawer .consent {
+    display: none;
+  }
+
   .lightbox {
     padding: 12px;
   }

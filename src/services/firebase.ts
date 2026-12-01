@@ -12,6 +12,8 @@ export const firebaseConfig = {
   storageBucket: (env.VITE_FIREBASE_STORAGE_BUCKET ?? '').trim(),
   messagingSenderId: (env.VITE_FIREBASE_MESSAGING_SENDER_ID ?? '').trim(),
   appId: (env.VITE_FIREBASE_APP_ID ?? '').trim(),
+  // Google Analytics; set only for production (#193), see services/analytics.ts.
+  measurementId: (env.VITE_FIREBASE_MEASUREMENT_ID ?? '').trim() || undefined,
 };
 
 /**

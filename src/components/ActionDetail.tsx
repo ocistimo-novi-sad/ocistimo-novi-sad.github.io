@@ -223,7 +223,7 @@ export function ActionDetail() {
                 <button
                   type="button"
                   className="linked-report"
-                  onClick={() => selectReport(report, { fromDetail: true })}
+                  onClick={() => selectReport(report, { fromDetail: true, source: 'action' })}
                 >
                   <span className="linked-report__glyph" data-category={report.category}>
                     <CategoryGlyph category={report.category} size={13} />

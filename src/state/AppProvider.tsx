@@ -15,6 +15,7 @@ import { useActions } from '../hooks/useActions';
 import { isUpcomingAction } from '../lib/counts';
 import { isInServiceArea, isWithinBounds } from '../lib/geo';
 import { distanceInMeters } from '../lib/geo';
+import { track, type ReportViewSource } from '../services/analytics';
 import { AppError, toSerbianError } from '../services/errors';
 import { isFirebaseConfigured } from '../services/firebase';
 import { deleteActionRecord, syncActionOrganizerName } from '../services/actions';
@@ -261,7 +262,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const previousNames = [auth.publicName, user.displayName].filter(
         (item): item is string => Boolean(item),
       );
+      const firstName = !auth.publicName;
       const name = await auth.updatePublicName(value);
+      // Signing in has no separate registration; choosing the first public name is it.
+      if (firstName) track('sign_up', { method: 'google' });
 
       // Rename the local copies only after the database write succeeded, or
       // the UI would show a name that a reload takes away again.
@@ -558,7 +562,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const selectReport = useCallback(
-    (report: Report, options?: { fly?: boolean; fromDetail?: boolean }) => {
+    (
+      report: Report,
+      options?: { fly?: boolean; fromDetail?: boolean; source?: ReportViewSource },
+    ) => {
+      // Only views by visitors and members are counted; moderation queues pass no source.
+      if (options?.source) {
+        track('report_view', { category: report.category, source: options.source });
+      }
       rememberWhereDetailOpened(options?.fromDetail);
       setSelectedReportId(report.id);
       setSelectedActionId(null);
@@ -577,6 +588,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const selectAction = useCallback(
     (action: CleanupAction, options?: { fly?: boolean; fromDetail?: boolean }) => {
+      track('action_view', { action_status: action.status });
       rememberWhereDetailOpened(options?.fromDetail);
       setSelectedActionId(action.id);
       setSelectedReportId(null);
@@ -655,6 +667,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const startCompose = useCallback(() => {
     if (composeOpen) return;
+    track('report_form_open', { logged_in: Boolean(auth.user) });
     if (isFirebaseConfigured && !auth.user) {
       pendingIntentRef.current = { kind: 'create' };
       setModal({ kind: 'auth', intent: 'create' });
@@ -1265,7 +1278,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     const known = knownReports.find((report) => report.id === reportId);
     if (known) {
-      selectReport(known);
+      selectReport(known, { source: 'link' });
       return;
     }
     if (!isFirebaseConfigured) {
@@ -1281,7 +1294,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           return;
         }
         applyReport(report);
-        selectReport(report);
+        selectReport(report, { source: 'link' });
       })
       .catch(() => {
         clearLink();

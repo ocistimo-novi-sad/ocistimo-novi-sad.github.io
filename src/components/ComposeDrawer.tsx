@@ -8,6 +8,7 @@ import {
   LIMITS,
 } from '../config';
 import { addDemoReport } from '../demo/store';
+import { track } from '../services/analytics';
 import { isInServiceArea } from '../lib/geo';
 import { toSerbianError } from '../services/errors';
 import { isFirebaseConfigured } from '../services/firebase';
@@ -359,6 +360,7 @@ export function ComposeDrawer() {
       } else if (isFirebaseConfigured) {
         // Not public until a moderator approves it, so stay here and say so.
         const report = await createReportRecord(input, urls);
+        track('report_submit', { category: input.category, photo_count: urls.length });
         storeCreatedReport(report);
         setSubmitted(report);
       } else {

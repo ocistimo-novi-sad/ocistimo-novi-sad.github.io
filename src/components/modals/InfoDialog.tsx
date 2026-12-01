@@ -1,6 +1,8 @@
 import { Map } from 'lucide-react';
 import { APP } from '../../config';
+import { useAnalyticsConsent } from '../../hooks/useAnalyticsConsent';
 import { useIsMobile } from '../../hooks/useMediaQuery';
+import { consentUiEnabled } from '../../services/analytics';
 import { useApp } from '../../state/app-context';
 import { GUIDE_EVENT } from '../FirstVisitGuide';
 import { Modal } from './Modal';
@@ -8,6 +10,7 @@ import { Modal } from './Modal';
 export function InfoDialog() {
   const { closeModal } = useApp();
   const isMobile = useIsMobile();
+  const [consent, setConsent] = useAnalyticsConsent();
 
   return (
     <Modal
@@ -37,6 +40,10 @@ export function InfoDialog() {
             ovde
           </a>
           .
+        </p>
+
+        <p>
+          Za sva pitanja, predloge za poboljsanja ili prijavu problema (bugs) na sajtu, pišite na <a href="mailto:kukaimotika.kontakt@gmail.com">kukaimotika.kontakt@gmail.com</a>.
         </p>
       </div>
 
@@ -82,6 +89,26 @@ export function InfoDialog() {
           Prijave su javne. Uz prijavu se prikazuje javno ime koje sam izabereš, ali ne i mejl
           adresa.
         </p>
+        <p>
+          Kad se na sajtu desi greška, automatski šaljemo tehnički izveštaj (Firebase
+          Crashlytics): opis greške, stranicu i vrstu pregledača, da bismo je ispravili. Ne
+          šaljemo ime, mejl ni sadržaj prijava.
+        </p>
+        {consentUiEnabled ? (
+          <p>
+            Uz tvoju dozvolu pratimo anonimnu statistiku poseta (Google Analytics): koliko
+            ljudi koristi sajt i šta najčešće radi. Ne beležimo ime, mejl, sadržaj prijava ni
+            lokaciju. Statistika je trenutno{' '}
+            <strong>{consent === 'granted' ? 'uključena' : 'isključena'}</strong>.{' '}
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => setConsent(consent === 'granted' ? 'denied' : 'granted')}
+            >
+              {consent === 'granted' ? 'Isključi statistiku' : 'Uključi statistiku'}
+            </button>
+          </p>
+        ) : null}
       </div>
 
       <p className="info-links">
