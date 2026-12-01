@@ -268,6 +268,12 @@ Akcije menjaju moderatori i administratori; status može da se postavi na bilo k
   4. Pri prvom logovanju otvara se dijalog „Lični podaci“ sa poljem „Javno ime“. Ime je obavezno i koristi se kao ime autora svih prijava i akcija; kasnije se menja iz menija naloga. Imena koja liče na oznake tima („Moderator“, „Administrator“, „Admin“, „Moderacija“, „Administracija“, „Kuka i Motika“) nisu dozvoljena.
   5. Ako je prijava pokrenuta iz neke radnje, ta radnja se nastavlja (otvara se forma za prijavu ili prozor za prijavu sadržaja).
 - **Alternativno:** ako pregledač blokira iskačući prozor, prikazuje se poruka „Pregledač je blokirao prozor za logovanje. Dozvoli iskačuće prozore za ovaj sajt.“ Posle toga posetilac dozvoljava iskačuće prozore i pokušava ponovo. Prijava preusmeravanjem na Google stranicu se ne koristi, jer u pregledačima koji odvajaju memoriju za druge domene puca sa greškom „missing initial state“ (#206).
+- **Alternativno, ugrađeni pregledač aplikacije:** ako je sajt otvoren iz aplikacije kao što su Messenger, Facebook, Instagram, Viber ili TikTok, ili u bilo kom Android WebView-u, Google u njemu ne dozvoljava prijavu (#202). Zato se umesto dugmeta „Nastavi sa Google“ prikazuje poruka „Ovde logovanje ne radi“, uz ime aplikacije kada je poznato, i način da se sajt otvori u pravom pregledaču:
+  - **Android:** dugme „Otvori u Chrome-u“ otvara istu stranicu u Chrome-u. Ispod je uputstvo za slučaj da dugme ne radi: meni ⋯ → „Otvori u pregledaču“.
+  - **iPhone:** uputstvo da se tapne meni ⋯ i izabere „Otvori u Safariju“, jer aplikacija ne može sama da otvori Safari.
+  - **Oba:** dugme „Kopiraj link“ (posle kopiranja piše „Link je kopiran“). Ako kopiranje ne uspe, prikazuje se polje sa linkom za ručno kopiranje.
+
+  Posetilac se zatim uloguje u pravom pregledaču, kao u osnovnom toku. Sajt dodat na početni ekran iPhone-a ne računa se kao ugrađeni pregledač, i tamo prijava radi normalno.
 
 ---
 
