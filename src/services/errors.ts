@@ -36,8 +36,9 @@ const MESSAGES: Record<string, string> = {
   'already-exists': 'Ovaj zapis već postoji.',
   'auth/popup-closed-by-user': 'Logovanje je otkazano.',
   'auth/cancelled-popup-request': 'Logovanje je otkazano.',
+  // A new click is a new user gesture, so the browser usually lets the window open.
   'auth/popup-blocked':
-    'Pregledač je blokirao prozor za logovanje. Dozvoli iskačuće prozore za ovaj sajt.',
+    'Pregledač je blokirao prozor za logovanje. Klikni ponovo na „Nastavi sa Google“. Ako se prozor opet ne otvori, dozvoli iskačuće prozore preko ikonice u adresnoj traci.',
   'auth/operation-not-allowed':
     'Logovanje Google nalogom trenutno nije dostupno. Pokušaj kasnije.',
   'auth/unauthorized-domain':

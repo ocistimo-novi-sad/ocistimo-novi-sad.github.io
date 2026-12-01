@@ -1,5 +1,12 @@
-import { useEffect, useState } from 'react';
-import { ShieldCheck, TriangleAlert } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Check, Copy, ExternalLink, ShieldCheck, TriangleAlert } from 'lucide-react';
+import {
+  chromeIntentUrl,
+  detectInAppBrowser,
+  inAppBrowserName,
+  type InAppBrowser,
+} from '../../lib/inAppBrowser';
+import { track } from '../../services/analytics';
 import { toSerbianError } from '../../services/errors';
 import { useApp } from '../../state/app-context';
 import { Modal } from './Modal';
@@ -28,6 +35,108 @@ function GoogleMark() {
   );
 }
 
+/** Copies text; false when neither the Clipboard API nor the old fallback works. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // In-app browsers often lack the Clipboard API or its permission.
+  }
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.setAttribute('readonly', '');
+  field.style.position = 'fixed';
+  field.style.opacity = '0';
+  document.body.appendChild(field);
+  field.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  }
+  field.remove();
+  return copied;
+}
+
+/**
+ * Shown instead of the Google button inside Messenger, Instagram and other
+ * in-app browsers, where Google sign-in cannot work (#202).
+ */
+function InAppBrowserNotice({ inApp }: { inApp: InAppBrowser }) {
+  const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const href = window.location.href;
+  const name = inAppBrowserName(inApp.app);
+
+  useEffect(() => {
+    track('in_app_login_notice', { app: inApp.app });
+  }, [inApp.app]);
+
+  const copyLink = async () => {
+    const copied = await copyText(href);
+    setCopy(copied ? 'copied' : 'failed');
+    if (copied) track('in_app_login_exit', { app: inApp.app, method: 'copy_link' });
+  };
+
+  return (
+    <div className="auth-inapp">
+      <p className="auth-inapp__title">
+        <TriangleAlert size={15} aria-hidden="true" />
+        Ovde logovanje ne radi
+      </p>
+      <p className="auth-inapp__text">
+        Sajt je otvoren unutar aplikacije{name ? ` ${name}` : ''}, a Google u njoj ne dozvoljava
+        logovanje. Otvori sajt u{' '}
+        {inApp.platform === 'ios' ? 'Safariju' : inApp.platform === 'android' ? 'Chrome-u' : 'pregledaču'}{' '}
+        i tamo se uloguj.
+      </p>
+
+      {inApp.platform === 'android' ? (
+        <a
+          className="btn btn--google"
+          href={chromeIntentUrl(href)}
+          onClick={() => track('in_app_login_exit', { app: inApp.app, method: 'chrome' })}
+        >
+          <ExternalLink size={16} aria-hidden="true" />
+          Otvori u Chrome-u
+        </a>
+      ) : null}
+
+      <p className="auth-inapp__text">
+        {inApp.platform === 'android' ? 'Ako dugme ne radi, tapni' : 'Tapni'} meni{' '}
+        <strong>⋯</strong> u uglu ekrana i izaberi{' '}
+        <strong>
+          „Otvori u {inApp.platform === 'ios' ? 'Safariju' : 'pregledaču'}“
+        </strong>{' '}
+        (na engleskom „Open in {inApp.platform === 'ios' ? 'Safari' : 'browser'}“). Može i da
+        kopiraš link i nalepiš ga u pregledač.
+      </p>
+
+      <button
+        type="button"
+        className={inApp.platform === 'android' ? 'btn btn--quiet btn--sm' : 'btn btn--google'}
+        onClick={() => void copyLink()}
+      >
+        {copy === 'copied' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+        {copy === 'copied' ? 'Link je kopiran' : 'Kopiraj link'}
+      </button>
+
+      {copy === 'failed' ? (
+        <label className="auth-inapp__manual">
+          <span>Kopiranje nije uspelo. Zadrži prst na linku i kopiraj ga:</span>
+          <input
+            type="text"
+            readOnly
+            value={href}
+            onFocus={(event) => event.currentTarget.select()}
+          />
+        </label>
+      ) : null}
+    </div>
+  );
+}
+
 export function AuthDialog({
   intent,
 }: {
@@ -36,6 +145,7 @@ export function AuthDialog({
   const { auth, closeModal, onSignedIn } = useApp();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const inApp = useMemo(() => detectInAppBrowser(), []);
 
   useEffect(() => {
     if (auth.user) onSignedIn();
@@ -95,15 +205,19 @@ export function AuthDialog({
           </div>
         ) : null}
 
-        <button
-          type="button"
-          className="btn btn--google"
-          onClick={() => void signIn()}
-          disabled={busy || !auth.configured}
-        >
-          {busy ? <Spinner size={16} /> : <GoogleMark />}
-          {busy ? 'Logovanje…' : 'Nastavi sa Google'}
-        </button>
+        {inApp && auth.configured ? (
+          <InAppBrowserNotice inApp={inApp} />
+        ) : (
+          <button
+            type="button"
+            className="btn btn--google"
+            onClick={() => void signIn()}
+            disabled={busy || !auth.configured}
+          >
+            {busy ? <Spinner size={16} /> : <GoogleMark />}
+            {busy ? 'Logovanje…' : 'Nastavi sa Google'}
+          </button>
+        )}
 
         {!auth.configured ? (
           <p className="auth-card__warning">

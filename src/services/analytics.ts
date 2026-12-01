@@ -1,4 +1,5 @@
 import type { Analytics } from 'firebase/analytics';
+import type { InAppBrowserApp } from '../lib/inAppBrowser';
 import { app, firebaseConfig } from './firebase';
 
 /**
@@ -123,6 +124,10 @@ export interface AnalyticsEvents {
   flag_submit: Record<string, never>;
   guide_finish: Record<string, never>;
   guide_skip: { step: number };
+  /** Sign-in was opened inside an app's own browser, where it cannot work (#202). */
+  in_app_login_notice: { app: InAppBrowserApp };
+  /** The visitor took a way out of that browser. */
+  in_app_login_exit: { app: InAppBrowserApp; method: 'chrome' | 'copy_link' };
 }
 
 /** Where a report detail was opened from. */
