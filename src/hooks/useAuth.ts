@@ -105,8 +105,9 @@ export function useAuth() {
       await signInWithPopup(auth, provider);
       track('login', { method: 'google' });
     } catch (error) {
+      // Shown through signInError. Not rethrown: a caller translating it
+      // again would log it twice and report an unexpected error twice.
       setSignInError(toSerbianError(error, 'Logovanje nije uspelo.'));
-      throw error;
     } finally {
       setSigningIn(false);
     }
