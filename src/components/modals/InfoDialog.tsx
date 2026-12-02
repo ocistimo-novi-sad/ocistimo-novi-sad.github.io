@@ -180,6 +180,10 @@ export function InfoDialog() {
             </button>
           </p>
         ) : null}
+        <p>
+          Ako želiš da obrišemo tvoje podatke ili imaš pitanje o privatnosti, piši na{' '}
+          <a href="mailto:kukaimotika.kontakt@gmail.com">kukaimotika.kontakt@gmail.com</a>.
+        </p>
       </div>
 
       <p className="info-links">
