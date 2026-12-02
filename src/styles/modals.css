@@ -368,6 +368,17 @@
   line-height: 1.6;
 }
 
+.info-block > p a {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Links listed under the explanatory sentence ("Imaš ideju ili pitanje?"). */
+.info-block > p + nav {
+  margin-top: 10px;
+}
+
 .info-links {
   display: flex;
   flex-wrap: wrap;
@@ -377,12 +388,6 @@
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: var(--text-xs);
-}
-
-/* Sits right under the map credits; one dividing line is enough. */
-.info-links + .info-links--feedback {
-  padding-top: 6px;
-  border-top: 0;
 }
 
 .info-links a {

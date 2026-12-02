@@ -47,23 +47,5 @@
       </div>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
-    <!-- UserJot feedback widget. The stub queues calls (identify, logout, ...)
-         until the SDK loads; see src/services/userjot.ts. -->
-    <script>
-      window.uj ||= new Proxy(
-        {},
-        {
-          get: (_, p) =>
-            p == 'then'
-              ? 0
-              : (...a) => {
-                  (window.$ujq ||= []).push([p, ...a]);
-                },
-        },
-      );
-      // No default launcher: the header has its own Serbian button.
-      uj.init('cmx4xses5006y0lp6i7gvd526', { widget: { launcher: false } });
-    </script>
-    <script type="module" async src="https://cdn.userjot.com/sdk/v3/uj.js"></script>
   </body>
 </html>

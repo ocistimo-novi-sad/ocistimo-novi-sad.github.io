@@ -1,12 +1,27 @@
-import { CirclePlay, CircleQuestionMark, Compass, Map, MessageSquarePlus } from 'lucide-react';
-import { APP, HELP } from '../../config';
-import { FeedbackLinks } from '../FeedbackLinks';
+import {
+  CirclePlay,
+  CircleQuestionMark,
+  Compass,
+  Map,
+  MessageSquarePlus,
+  Milestone,
+  Newspaper,
+  type LucideIcon,
+} from 'lucide-react';
+import { APP, FEEDBACK_LINKS, HELP, type FeedbackLinkId } from '../../config';
 import { useAnalyticsConsent } from '../../hooks/useAnalyticsConsent';
 import { useIsMobile } from '../../hooks/useMediaQuery';
 import { consentUiEnabled } from '../../services/analytics';
 import { useApp } from '../../state/app-context';
 import { GUIDE_EVENT } from '../FirstVisitGuide';
 import { Modal } from './Modal';
+
+/** Icon per feedback link; a new link in FEEDBACK_LINKS must get one here. */
+const FEEDBACK_ICONS: Record<FeedbackLinkId, LucideIcon> = {
+  feedback: MessageSquarePlus,
+  roadmap: Milestone,
+  updates: Newspaper,
+};
 
 export function InfoDialog() {
   const { closeModal } = useApp();
@@ -100,21 +115,60 @@ export function InfoDialog() {
         </ul>
       </div>
 
+      <div className="info-block info-help">
+        <h4>Imaš ideju ili pitanje?</h4>
+        <p>
+          Predloge i prijave grešaka (bugs) na sajtu ostavi na{' '}
+          <a href={FEEDBACK_LINKS[0].href} target="_blank" rel="noreferrer">
+            tabli predloga
+          </a>
+          , gde možeš da glasaš i za tuđe predloge. Za pitanja, ili ako ti je tako lakše, piši
+          na <a href="mailto:kukaimotika.kontakt@gmail.com">kukaimotika.kontakt@gmail.com</a>.
+        </p>
+
+        {/* Phones only: on desktop these links are under the list panel. */}
+        {isMobile ? (
+          <nav aria-label="Predlozi i razvoj sajta">
+            <ul className="info-help__list">
+              {FEEDBACK_LINKS.map((link) => {
+                const Icon = FEEDBACK_ICONS[link.id];
+                return (
+                  <li key={link.href}>
+                    <a href={link.href} target="_blank" rel="noreferrer" className="link-btn">
+                      <Icon size={14} aria-hidden="true" />
+                      {link.label}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        ) : null}
+      </div>
+
       <div className="info-block">
         <h4>Podaci i privatnost</h4>
         <p>
-          Prijave su javne. Uz prijavu se prikazuje javno ime koje sam izabereš, ali ne i mejl
+          Prijave su javne. Uz prijavu se prikazuje javno ime koje izabereš, ali ne i email
           adresa.
         </p>
         <p>
           Kad se na sajtu desi greška, automatski šaljemo tehnički izveštaj (Firebase
           Crashlytics): opis greške, stranicu i vrstu pregledača, da bismo je ispravili. Ne
-          šaljemo ime, mejl ni sadržaj prijava.
+          šaljemo ime, email ni sadržaj prijava.
+        </p>
+        <p>
+          Predlozi, plan razvoja i novosti rade preko servisa UserJot. Ništa se od njih ne
+          učitava dok ne klikneš dugme za predloge u zaglavlju. Tada UserJot dobija tvoje javno
+          ime i email adresu, ako koristiš nalog, da bi predlozi i glasovi bili vezani za njega,
+          i beleži osnovne podatke o poseti: otvaranje widgeta, jezik, vremensku zonu i veličinu
+          ekrana. Linkovi ka tabli predloga, planu razvoja i novostima vode na UserJot sajt, gde
+          važe njihova pravila privatnosti.
         </p>
         {consentUiEnabled ? (
           <p>
             Uz tvoju dozvolu pratimo anonimnu statistiku poseta (Google Analytics): koliko
-            ljudi koristi sajt i šta najčešće radi. Ne beležimo ime, mejl, sadržaj prijava ni
+            ljudi koristi sajt i šta najčešće radi. Ne beležimo ime, email, sadržaj prijava ni
             lokaciju. Statistika je trenutno{' '}
             <strong>{consent === 'granted' ? 'uključena' : 'isključena'}</strong>.{' '}
             <button
@@ -139,11 +193,6 @@ export function InfoDialog() {
           autorska prava
         </a>
       </p>
-
-      <nav className="info-links info-links--feedback" aria-label="Predlozi i razvoj sajta">
-        <MessageSquarePlus size={13} aria-hidden="true" />
-        Predlozi i razvoj: <FeedbackLinks />
-      </nav>
     </Modal>
   );
 }

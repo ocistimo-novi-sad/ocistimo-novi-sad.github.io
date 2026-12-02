@@ -21,18 +21,38 @@ export const APP = {
   openStreetMap: 'https://www.openstreetmap.org',
 } as const;
 
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+
+/**
+ * True only on the published site: deploy.yml sets VITE_USERJOT_PROJECT, and
+ * the dev server and localhost never count. Everywhere else (local work, the
+ * staging site) UserJot means the test board, see services/userjot.ts.
+ */
+export const USERJOT_LIVE = Boolean(
+  (import.meta.env.VITE_USERJOT_PROJECT ?? '').trim() &&
+    !import.meta.env.DEV &&
+    !LOCAL_HOSTS.includes(window.location.hostname),
+);
+
+const USERJOT_LIVE_BOARD = 'https://kukaimotika.userjot.com';
+const USERJOT_TEST_BOARD = 'https://kukaimotikatest.userjot.com';
+const USERJOT_BOARD = USERJOT_LIVE ? USERJOT_LIVE_BOARD : USERJOT_TEST_BOARD;
+
 /** Help for visitors: the UserJot help center and a short video tutorial. */
 export const HELP = {
-  center: 'https://kukaimotika.userjot.com/help',
+  // Always the real help center: it is read-only, and the test board has none.
+  center: `${USERJOT_LIVE_BOARD}/help`,
   video: 'https://youtube.com/shorts/rx3ETk6yLMQ',
 } as const;
 
-/** Public UserJot pages: feedback board, roadmap and changelog. */
-export const FEEDBACK_LINKS = [
-  { label: 'Predlozi', href: 'https://kukaimotika.userjot.com/feedback' },
-  { label: 'Plan razvoja', href: 'https://kukaimotika.userjot.com/roadmap' },
-  { label: 'Novosti', href: 'https://kukaimotika.userjot.com/updates' },
-] as const;
+export type FeedbackLinkId = 'feedback' | 'roadmap' | 'updates';
+
+/** Public UserJot pages: feedback board, roadmap and changelog (test board outside production). */
+export const FEEDBACK_LINKS: readonly { id: FeedbackLinkId; label: string; href: string }[] = [
+  { id: 'feedback', label: 'Predlozi', href: `${USERJOT_BOARD}/feedback` },
+  { id: 'roadmap', label: 'Plan razvoja', href: `${USERJOT_BOARD}/roadmap` },
+  { id: 'updates', label: 'Novosti', href: `${USERJOT_BOARD}/updates` },
+];
 
 export interface CategoryMeta {
   id: Category;

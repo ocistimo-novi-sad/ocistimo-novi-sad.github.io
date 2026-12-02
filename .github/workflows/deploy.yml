@@ -67,6 +67,9 @@ jobs:
           # Crashlytics runs only in this build (#197); it also turns on source maps.
           VITE_CRASHLYTICS_ENABLED: 'true'
           VITE_APP_VERSION: ${{ github.sha }}
+          # UserJot feedback widget: only this build writes to the real board.
+          # The project id is public (it is in the page anyway).
+          VITE_USERJOT_PROJECT: cmx4xses5006y0lp6i7gvd526
         run: npm run build
 
       - name: Authenticate to Google Cloud

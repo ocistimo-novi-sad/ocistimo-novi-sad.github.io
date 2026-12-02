@@ -1,6 +1,6 @@
 # Objavljivanje Firebase-a
 
-Staging i produkcija su odvojeni Firebase projekti, svaki sa svojom bazom, Storage-om, funkcijama i ekstenzijom za mejl:
+Staging i produkcija su odvojeni Firebase projekti, svaki sa svojom bazom, Storage-om, funkcijama i ekstenzijom za email:
 
 | | Alias u `.firebaserc` | Projekat | Broj projekta | Sajt |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ Staging i produkcija su odvojeni Firebase projekti, svaki sa svojom bazom, Stora
 
 ## Kako radi
 
-Workflow [firebase-deploy.yml](../.github/workflows/firebase-deploy.yml) pokreće `firebase deploy` i objavljuje sve iz [firebase.json](../firebase.json): Firestore i Storage pravila, Firestore indekse, Cloud Functions i ekstenziju za mejl.
+Workflow [firebase-deploy.yml](../.github/workflows/firebase-deploy.yml) pokreće `firebase deploy` i objavljuje sve iz [firebase.json](../firebase.json): Firestore i Storage pravila, Firestore indekse, Cloud Functions i ekstenziju za email.
 
 - **Spajanje u `staging`** → objava na staging projekat, ali samo ako PR menja nešto od Firebase-a (`firestore.rules`, `storage.rules`, `firestore.indexes.json`, `functions/`, `extensions/`, `firebase.json`). Vercel objavljuje sajt nezavisno od toga, pa staging sajt može minut-dva da radi sa starim pravilima.
 - **Spajanje `staging` → `main`** → [deploy.yml](../.github/workflows/deploy.yml) prvo objavi Firebase na prod, pa tek onda sajt na GitHub Pages. Ako Firebase deploy padne, ni sajt se ne objavljuje.

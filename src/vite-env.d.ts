@@ -13,7 +13,8 @@ interface ImportMetaEnv {
   readonly VITE_CRASHLYTICS_ENABLED?: string;
   /** Build identifier sent to Crashlytics; deploy.yml sets it to the commit SHA. */
   readonly VITE_APP_VERSION?: string;
-}
+  /** UserJot project id; deploy.yml sets it for the published site only, see services/userjot.ts. */
+  readonly VITE_USERJOT_PROJECT?: string;}
 
 interface ImportMeta {
   readonly env: ImportMetaEnv;
