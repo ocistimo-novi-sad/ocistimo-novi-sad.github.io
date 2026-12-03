@@ -16,6 +16,7 @@ import {
 } from '../services/profile';
 import { fetchRole } from '../services/roles';
 import { AppError, toSerbianError } from '../services/errors';
+import { identifyFeedbackUser, logoutFeedbackUser } from '../services/userjot';
 import type { UserRole } from '../types';
 
 function identityOf(user: User): ProfileIdentity {
@@ -88,6 +89,20 @@ export function useAuth() {
       unsubscribe();
     };
   }, []);
+
+  // Keep the UserJot feedback widget in step with who is signed in. Runs again
+  // when the public name loads or changes; repeating the same payload is a
+  // no-op on UserJot's side.
+  const userId = user?.uid ?? null;
+  const userEmail = user?.email ?? null;
+  useEffect(() => {
+    if (!ready) return;
+    if (!userId) {
+      logoutFeedbackUser();
+      return;
+    }
+    identifyFeedbackUser({ uid: userId, email: userEmail, publicName });
+  }, [ready, userId, userEmail, publicName]);
 
   const signIn = useCallback(async (): Promise<void> => {
     if (!auth) return;

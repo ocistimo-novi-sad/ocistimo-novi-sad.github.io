@@ -1,12 +1,13 @@
-import { Info, Plus } from 'lucide-react';
+import { Info, MessageSquarePlus, Plus } from 'lucide-react';
 import { APP } from '../config';
 import { isFirebaseConfigured } from '../services/firebase';
+import { feedbackEnabled, openFeedback } from '../services/userjot';
 import { useApp } from '../state/app-context';
 import { Brand } from './Brand';
 import { AccountMenu } from './AccountMenu';
 
 export function Header() {
-  const { startCompose, openModal } = useApp();
+  const { startCompose, openModal, notify } = useApp();
 
   return (
     <header className="app-header">
@@ -29,11 +30,32 @@ export function Header() {
           type="button"
           className="btn btn--icon btn--quiet"
           onClick={() => openModal({ kind: 'info' })}
-          aria-label="O projektu"
-          title="O projektu"
+          aria-label="O projektu i pomoć"
+          title="O projektu i pomoć"
         >
           <Info size={16} aria-hidden="true" />
         </button>
+
+        {/* Loads and opens the UserJot feedback widget on first click.
+            Only on the published site, see services/userjot.ts. */}
+        {feedbackEnabled ? (
+          <button
+            type="button"
+            className="btn btn--icon btn--quiet"
+            onClick={() =>
+              openFeedback(() =>
+                notify(
+                  'error',
+                  'Predlozi trenutno ne mogu da se otvore. Pokušaj ponovo ili piši na kukaimotika.kontakt@gmail.com.',
+                ),
+              )
+            }
+            aria-label="Pošalji predlog"
+            title="Pošalji predlog"
+          >
+            <MessageSquarePlus size={16} aria-hidden="true" />
+          </button>
+        ) : null}
 
         {/* On mobile the report button lives in the tab bar. */}
         <button

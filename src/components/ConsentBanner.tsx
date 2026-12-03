@@ -13,7 +13,7 @@ export function ConsentBanner() {
     <section className="consent" role="region" aria-label="Statistika poseta">
       <p className="consent__text">
         Uz tvoju dozvolu pratimo anonimnu statistiku poseta (Google Analytics), da bismo
-        videli kako da poboljšamo sajt. Ne beležimo ime, mejl ni sadržaj prijava.
+        videli kako da poboljšamo sajt. Ne beležimo ime, email ni sadržaj prijava.
       </p>
       <div className="consent__row">
         <button

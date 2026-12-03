@@ -45,7 +45,7 @@ const MESSAGES: Record<string, string> = {
     'Logovanje trenutno nije dostupno na ovoj adresi sajta. Pokušaj kasnije.',
   'auth/network-request-failed': 'Logovanje nije uspelo zbog mreže. Pokušaj ponovo.',
   'auth/account-exists-with-different-credential':
-    'Nalog sa ovom mejl adresom već koristi drugi način logovanja.',
+    'Nalog sa ovom email adresom već koristi drugi način logovanja.',
   'auth/too-many-requests': 'Previše pokušaja logovanja. Pokušaj kasnije.',
   'storage/not-configured':
     'Otpremanje fotografija nije podešeno za ovaj sajt. Prijava može biti poslata bez fotografija.',

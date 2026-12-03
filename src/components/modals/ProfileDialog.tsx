@@ -129,7 +129,7 @@ export function ProfileDialog({ mode }: { mode: 'first' | 'edit' }) {
           disabled={saving}
         />
         <p className="field__hint" id="public-name-hint">
-          Prikazuje se javno. Google nalog i mejl adresa ostaju privatni.
+          Prikazuje se javno. Google nalog i email adresa ostaju privatni.
         </p>
         {error ? (
           <p className="field__error" id="public-name-error" role="alert">

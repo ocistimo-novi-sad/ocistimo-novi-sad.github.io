@@ -126,7 +126,7 @@ export function UsersPanel() {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Pretraga po imenu ili mejlu"
+            placeholder="Pretraga po imenu ili emailu"
             aria-label="Pretraga korisnika"
           />
         </label>
@@ -187,7 +187,7 @@ export function UsersPanel() {
                       {isSelf ? <span className="user-row__self">ti</span> : null}
                     </strong>
                     <span className="user-row__email">
-                      {user.email ?? 'mejl nije sačuvan'}
+                      {user.email ?? 'email nije sačuvan'}
                       {user.publicName ? (
                         <>
                           {' '}

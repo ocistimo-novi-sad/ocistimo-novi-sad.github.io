@@ -368,6 +368,17 @@
   line-height: 1.6;
 }
 
+.info-block > p a {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Links listed under the explanatory sentence ("Imaš ideju ili pitanje?"). */
+.info-block > p + nav {
+  margin-top: 10px;
+}
+
 .info-links {
   display: flex;
   flex-wrap: wrap;
@@ -1413,8 +1424,21 @@
   margin-top: 10px;
 }
 
-.info-guide {
-  margin: -8px 0 18px;
+/* "Treba ti pomoć?": video, help center and (on phones) the first-visit guide. */
+.info-help__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Phones (same breakpoint as useIsMobile): one link per line. */
+@media (max-width: 900px) {
+  .info-help__list {
+    flex-direction: column;
+  }
 }
 
 /* First-visit guide: the screen dims except for the highlighted element. */
