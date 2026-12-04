@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, FilePlus2, Inbox, Pencil, RefreshCw, UserRound } from 'lucide-react';
+import {
+  CheckCircle2,
+  FilePlus2,
+  Inbox,
+  Pencil,
+  RefreshCw,
+  TriangleAlert,
+  UserRound,
+} from 'lucide-react';
 import { CATEGORY_MAP } from '../../config';
 import { formatRelativeTime } from '../../lib/format';
 import { isFirebaseConfigured } from '../../services/firebase';
@@ -44,6 +52,7 @@ export function MyReportsPanel() {
   const {
     auth,
     myReports,
+    myReportsError,
     reloadMyReports,
     selectReport,
     editReport,
@@ -113,6 +122,27 @@ export function MyReportsPanel() {
         <Spinner size={16} />
         Učitavanje tvojih prijava…
       </div>
+    );
+  } else if (myReportsError && myReports.length === 0) {
+    // Only an empty server answer means "no reports"; a failed read says why (#199).
+    body = (
+      <EmptyState
+        icon={<TriangleAlert size={20} />}
+        title="Tvoje prijave nisu učitane"
+        description={myReportsError}
+        action={
+          <button
+            type="button"
+            className="btn btn--primary btn--sm"
+            onClick={() => {
+              setLoading(true);
+              void reloadMyReports().finally(() => setLoading(false));
+            }}
+          >
+            <RefreshCw size={14} aria-hidden="true" /> Pokušaj ponovo
+          </button>
+        }
+      />
     );
   } else if (myReports.length === 0) {
     body = (

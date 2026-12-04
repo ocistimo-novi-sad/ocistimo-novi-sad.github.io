@@ -15,6 +15,7 @@ import { useActions } from '../hooks/useActions';
 import { isUpcomingAction } from '../lib/counts';
 import { isInServiceArea, isWithinBounds } from '../lib/geo';
 import { distanceInMeters } from '../lib/geo';
+import { withTimeout } from '../lib/timeout';
 import { track, type ReportViewSource } from '../services/analytics';
 import { AppError, toSerbianError } from '../services/errors';
 import { isFirebaseConfigured } from '../services/firebase';
@@ -148,6 +149,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // The signed-in author's own reports, published or not. Kept apart from the
   // public pages so a reload of the map does not drop them.
   const [myReports, setMyReports] = useState<Report[]>([]);
+  // A failed read must not look like "no reports" (#199); the panel offers a retry.
+  const [myReportsError, setMyReportsError] = useState<string | null>(null);
 
   // The store also holds unpublished reports a moderator or author opened.
   // Everything public (map, list, counts) sees approved reports only.
@@ -862,12 +865,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const reloadMyReports = useCallback(async () => {
     if (!isFirebaseConfigured || !signedInUid) {
       setMyReports([]);
+      setMyReportsError(null);
       return;
     }
+    setMyReportsError(null);
     try {
-      setMyReports(await fetchMyReports(signedInUid));
-    } catch {
+      setMyReports(await withTimeout(fetchMyReports(signedInUid)));
+    } catch (error) {
       // Not fatal: the public map still works; "Moje prijave" shows its own error.
+      setMyReportsError(toSerbianError(error, 'Tvoje prijave trenutno nisu dostupne.'));
     }
   }, [signedInUid]);
 
@@ -1508,6 +1514,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       deleteReport,
       savePublicName,
       myReports,
+      myReportsError,
       myUnpublishedReports,
       reloadMyReports,
       modal,
@@ -1601,6 +1608,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       deleteReport,
       savePublicName,
       myReports,
+      myReportsError,
       myUnpublishedReports,
       reloadMyReports,
       modal,
