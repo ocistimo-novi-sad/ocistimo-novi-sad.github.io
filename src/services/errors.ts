@@ -26,7 +26,7 @@ const MESSAGES: Record<string, string> = {
   'permission-denied': 'Nemaš dozvolu za ovu radnju. Osveži stranicu i pokušaj ponovo.',
   unauthenticated: 'Uloguj se da nastaviš.',
   'auth/requires-recent-login': 'Uloguj se ponovo da nastaviš.',
-  unavailable: 'Baza trenutno nije dostupna. Proveri internet vezu i pokušaj ponovo.',
+  unavailable: 'Veza sa bazom je spora ili prekinuta. Proveri internet vezu i pokušaj ponovo.',
   timeout: 'Veza sa bazom je spora ili prekinuta. Proveri internet vezu i pokušaj ponovo.',
   'failed-precondition': 'Došlo je do greške na sajtu. Pokušaj ponovo kasnije.',
   'invalid-argument': 'Poslati podaci nisu ispravni.',
