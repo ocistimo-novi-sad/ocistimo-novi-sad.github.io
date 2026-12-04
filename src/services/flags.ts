@@ -1,7 +1,7 @@
 import {
   collection,
   doc,
-  getDocs,
+  getDocsFromServer,
   limit,
   orderBy,
   query,
@@ -69,7 +69,7 @@ function mapFlags(docs: { id: string; data: () => DocumentData }[]): ContentFlag
 /** Moderators: the 50 newest open flags, newest first. */
 export async function fetchOpenFlags(): Promise<ContentFlag[]> {
   const db = requireDb();
-  const snapshot = await getDocs(
+  const snapshot = await getDocsFromServer(
     query(
       collection(db, 'flags'),
       where('status', '==', 'open'),
@@ -83,7 +83,7 @@ export async function fetchOpenFlags(): Promise<ContentFlag[]> {
 /** Moderators: open flags on one report, newest first. */
 export async function fetchOpenFlagsForReport(reportId: string): Promise<ContentFlag[]> {
   const db = requireDb();
-  const snapshot = await getDocs(
+  const snapshot = await getDocsFromServer(
     query(
       collection(db, 'flags'),
       where('reportId', '==', reportId),
