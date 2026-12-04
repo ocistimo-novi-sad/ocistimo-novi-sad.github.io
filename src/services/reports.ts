@@ -7,7 +7,6 @@ import {
   documentId,
   getCountFromServer,
   getDoc,
-  getDocs,
   getDocsFromServer,
   limit,
   orderBy,
@@ -555,7 +554,8 @@ async function closeOpenFlags(
   status: 'dismissed' | 'resolved',
   uid: string,
 ): Promise<number> {
-  const flags = await getDocs(
+  // Server-only: an offline empty answer would leave this report's flags open.
+  const flags = await getDocsFromServer(
     query(
       collection(requireDb(), 'flags'),
       where('reportId', '==', reportId),
