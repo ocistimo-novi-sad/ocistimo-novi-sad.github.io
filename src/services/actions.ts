@@ -3,7 +3,6 @@ import {
   deleteField,
   doc,
   getDoc,
-  getDocs,
   getDocsFromServer,
   limit,
   orderBy,
@@ -224,7 +223,8 @@ async function otherActiveAction(
   reportId: string,
   exceptId: string,
 ): Promise<CleanupAction | null> {
-  const snapshot = await getDocs(
+  // Before a write, so an offline empty answer cannot hide another active action.
+  const snapshot = await getDocsFromServer(
     query(collection(db, 'actions'), where('reportIds', 'array-contains', reportId)),
   );
   const active = snapshot.docs
