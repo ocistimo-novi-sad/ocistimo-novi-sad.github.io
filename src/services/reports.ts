@@ -400,7 +400,7 @@ function pendingQuery() {
 
 /** Moderators: reports waiting for review, oldest first. */
 export async function fetchPendingReports(): Promise<Report[]> {
-  const snapshot = await getDocs(
+  const snapshot = await getDocsFromServer(
     query(pendingQuery(), orderBy('createdAt', 'asc'), limit(QUEUE_LIMIT)),
   );
   return mapSnapshots(snapshot.docs);
@@ -674,7 +674,9 @@ function editsQuery() {
 
 /** Moderators: published reports whose author edits wait for a look. */
 export async function fetchEditedReports(): Promise<Report[]> {
-  const snapshot = await getDocs(query(editsQuery(), orderBy('editedAt', 'asc'), limit(QUEUE_LIMIT)));
+  const snapshot = await getDocsFromServer(
+    query(editsQuery(), orderBy('editedAt', 'asc'), limit(QUEUE_LIMIT)),
+  );
   return mapSnapshots(snapshot.docs);
 }
 
@@ -748,7 +750,7 @@ function resolutionsQuery() {
 
 /** Moderators: proofs of a fix waiting for confirmation, oldest first. */
 export async function fetchPendingResolutions(): Promise<Report[]> {
-  const snapshot = await getDocs(
+  const snapshot = await getDocsFromServer(
     query(resolutionsQuery(), orderBy('resolution.submittedAt', 'asc'), limit(QUEUE_LIMIT)),
   );
   return mapSnapshots(snapshot.docs);
