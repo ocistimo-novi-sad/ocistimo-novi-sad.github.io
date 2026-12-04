@@ -8,6 +8,7 @@ import {
   getCountFromServer,
   getDoc,
   getDocs,
+  getDocsFromServer,
   limit,
   orderBy,
   query,
@@ -210,7 +211,9 @@ export async function fetchReportsPage(
     ? query(base, orderBy('createdAt', 'desc'), startAfter(cursor), limit(pageSize))
     : query(base, orderBy('createdAt', 'desc'), limit(pageSize));
 
-  const snapshot = await getDocs(pageQuery);
+  // Read from the server, not the cache: with an empty memory cache an offline
+  // read would otherwise return an empty page and look like "no reports" (#199).
+  const snapshot = await getDocsFromServer(pageQuery);
   const reports = mapSnapshots(snapshot.docs);
 
   return {
