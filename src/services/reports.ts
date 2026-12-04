@@ -295,7 +295,7 @@ export async function fetchReport(reportId: string): Promise<Report | null> {
 
 /** Every report of the signed-in author, including unpublished ones. */
 export async function fetchMyReports(uid: string): Promise<Report[]> {
-  const snapshot = await getDocs(
+  const snapshot = await getDocsFromServer(
     query(
       collection(requireDb(), 'reports'),
       where('createdBy', '==', uid),
@@ -327,7 +327,7 @@ export async function fetchAllOwnedBy(
   const all: QueryDocumentSnapshot<DocumentData>[] = [];
   let last: QueryDocumentSnapshot<DocumentData> | null = null;
   for (;;) {
-    const page: QuerySnapshot<DocumentData> = await getDocs(
+    const page: QuerySnapshot<DocumentData> = await getDocsFromServer(
       last ? query(base, startAfter(last)) : base,
     );
     all.push(...page.docs);
