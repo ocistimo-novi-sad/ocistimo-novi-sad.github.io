@@ -3,7 +3,7 @@ import {
   deleteField,
   doc,
   getDoc,
-  getDocs,
+  getDocsFromServer,
   limit,
   orderBy,
   query,
@@ -83,7 +83,8 @@ export function mapAction(id: string, data: DocumentData): CleanupAction | null 
 
 export async function fetchActions(): Promise<CleanupAction[]> {
   const db = requireDb();
-  const snapshot = await getDocs(
+  // Server-only: a cached empty page would hide every action while offline (#199).
+  const snapshot = await getDocsFromServer(
     query(collection(db, 'actions'), orderBy('date', 'desc'), limit(80)),
   );
 
@@ -222,7 +223,8 @@ async function otherActiveAction(
   reportId: string,
   exceptId: string,
 ): Promise<CleanupAction | null> {
-  const snapshot = await getDocs(
+  // Before a write, so an offline empty answer cannot hide another active action.
+  const snapshot = await getDocsFromServer(
     query(collection(db, 'actions'), where('reportIds', 'array-contains', reportId)),
   );
   const active = snapshot.docs

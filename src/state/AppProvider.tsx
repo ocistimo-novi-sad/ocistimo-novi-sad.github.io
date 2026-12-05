@@ -15,6 +15,7 @@ import { useActions } from '../hooks/useActions';
 import { isUpcomingAction } from '../lib/counts';
 import { isInServiceArea, isWithinBounds } from '../lib/geo';
 import { distanceInMeters } from '../lib/geo';
+import { withTimeout } from '../lib/timeout';
 import { track, type ReportViewSource } from '../services/analytics';
 import { AppError, toSerbianError } from '../services/errors';
 import { isFirebaseConfigured } from '../services/firebase';
@@ -148,6 +149,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // The signed-in author's own reports, published or not. Kept apart from the
   // public pages so a reload of the map does not drop them.
   const [myReports, setMyReports] = useState<Report[]>([]);
+  // A failed read must not look like "no reports" (#199); the panel offers a retry.
+  const [myReportsError, setMyReportsError] = useState<string | null>(null);
 
   // The store also holds unpublished reports a moderator or author opened.
   // Everything public (map, list, counts) sees approved reports only.
@@ -211,6 +214,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Incremented whenever the report form opens or closes, so a location reply
   // that arrives after closing cannot put a marker back on the map.
   const composeSessionRef = useRef(0);
+  const myReportsGeneration = useRef(0);
   const composeOpenRef = useRef(false);
   const positionRequestRef = useRef<Promise<PositionFix | null> | null>(null);
   const pendingIntentRef = useRef<PendingIntent | null>(null);
@@ -859,20 +863,34 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [applyReport],
   );
 
-  const reloadMyReports = useCallback(async () => {
-    if (!isFirebaseConfigured || !signedInUid) {
-      setMyReports([]);
-      return;
-    }
-    try {
-      setMyReports(await fetchMyReports(signedInUid));
-    } catch {
-      // Not fatal: the public map still works; "Moje prijave" shows its own error.
-    }
-  }, [signedInUid]);
+  const reloadMyReports = useCallback(
+    async ({ background = false }: { background?: boolean } = {}) => {
+      // Reads overlap (sign-in, opening the panel, "Osveži"): only the newest may set the list or the error.
+      const generation = ++myReportsGeneration.current;
+      if (!isFirebaseConfigured || !signedInUid) {
+        setMyReports([]);
+        setMyReportsError(null);
+        return;
+      }
+      setMyReportsError(null);
+      try {
+        const reports = await withTimeout(fetchMyReports(signedInUid));
+        if (generation !== myReportsGeneration.current) return;
+        setMyReports(reports);
+      } catch (error) {
+        if (generation !== myReportsGeneration.current) return;
+        // Not fatal: the public map still works; "Moje prijave" shows its own error.
+        // The background read is not reported: opening the panel reads again and reports that.
+        setMyReportsError(
+          toSerbianError(error, 'Tvoje prijave trenutno nisu dostupne.', { report: !background }),
+        );
+      }
+    },
+    [signedInUid],
+  );
 
   useEffect(() => {
-    void reloadMyReports();
+    void reloadMyReports({ background: true });
   }, [reloadMyReports]);
 
   const reloadReports = useCallback(async () => {
@@ -1508,6 +1526,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       deleteReport,
       savePublicName,
       myReports,
+      myReportsError,
       myUnpublishedReports,
       reloadMyReports,
       modal,
@@ -1601,6 +1620,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       deleteReport,
       savePublicName,
       myReports,
+      myReportsError,
       myUnpublishedReports,
       reloadMyReports,
       modal,

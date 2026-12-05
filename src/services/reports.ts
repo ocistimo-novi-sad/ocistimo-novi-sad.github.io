@@ -7,7 +7,7 @@ import {
   documentId,
   getCountFromServer,
   getDoc,
-  getDocs,
+  getDocsFromServer,
   limit,
   orderBy,
   query,
@@ -210,7 +210,9 @@ export async function fetchReportsPage(
     ? query(base, orderBy('createdAt', 'desc'), startAfter(cursor), limit(pageSize))
     : query(base, orderBy('createdAt', 'desc'), limit(pageSize));
 
-  const snapshot = await getDocs(pageQuery);
+  // Read from the server, not the cache: with an empty memory cache an offline
+  // read would otherwise return an empty page and look like "no reports" (#199).
+  const snapshot = await getDocsFromServer(pageQuery);
   const reports = mapSnapshots(snapshot.docs);
 
   return {
@@ -292,7 +294,7 @@ export async function fetchReport(reportId: string): Promise<Report | null> {
 
 /** Every report of the signed-in author, including unpublished ones. */
 export async function fetchMyReports(uid: string): Promise<Report[]> {
-  const snapshot = await getDocs(
+  const snapshot = await getDocsFromServer(
     query(
       collection(requireDb(), 'reports'),
       where('createdBy', '==', uid),
@@ -324,7 +326,7 @@ export async function fetchAllOwnedBy(
   const all: QueryDocumentSnapshot<DocumentData>[] = [];
   let last: QueryDocumentSnapshot<DocumentData> | null = null;
   for (;;) {
-    const page: QuerySnapshot<DocumentData> = await getDocs(
+    const page: QuerySnapshot<DocumentData> = await getDocsFromServer(
       last ? query(base, startAfter(last)) : base,
     );
     all.push(...page.docs);
@@ -397,7 +399,7 @@ function pendingQuery() {
 
 /** Moderators: reports waiting for review, oldest first. */
 export async function fetchPendingReports(): Promise<Report[]> {
-  const snapshot = await getDocs(
+  const snapshot = await getDocsFromServer(
     query(pendingQuery(), orderBy('createdAt', 'asc'), limit(QUEUE_LIMIT)),
   );
   return mapSnapshots(snapshot.docs);
@@ -552,7 +554,8 @@ async function closeOpenFlags(
   status: 'dismissed' | 'resolved',
   uid: string,
 ): Promise<number> {
-  const flags = await getDocs(
+  // Server-only: an offline empty answer would leave this report's flags open.
+  const flags = await getDocsFromServer(
     query(
       collection(requireDb(), 'flags'),
       where('reportId', '==', reportId),
@@ -671,7 +674,9 @@ function editsQuery() {
 
 /** Moderators: published reports whose author edits wait for a look. */
 export async function fetchEditedReports(): Promise<Report[]> {
-  const snapshot = await getDocs(query(editsQuery(), orderBy('editedAt', 'asc'), limit(QUEUE_LIMIT)));
+  const snapshot = await getDocsFromServer(
+    query(editsQuery(), orderBy('editedAt', 'asc'), limit(QUEUE_LIMIT)),
+  );
   return mapSnapshots(snapshot.docs);
 }
 
@@ -745,7 +750,7 @@ function resolutionsQuery() {
 
 /** Moderators: proofs of a fix waiting for confirmation, oldest first. */
 export async function fetchPendingResolutions(): Promise<Report[]> {
-  const snapshot = await getDocs(
+  const snapshot = await getDocsFromServer(
     query(resolutionsQuery(), orderBy('resolution.submittedAt', 'asc'), limit(QUEUE_LIMIT)),
   );
   return mapSnapshots(snapshot.docs);

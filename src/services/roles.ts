@@ -3,7 +3,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
-  getDocs,
+  getDocsFromServer,
   limit,
   orderBy,
   query,
@@ -48,10 +48,13 @@ const USERS_LIMIT = 500;
 /** Admin only: every profile with its role, most recently active first. */
 export async function listUsers(): Promise<UserProfile[]> {
   const db = requireDb();
+  // Server-only: with an empty cache an offline read would list no users (#199).
   const [users, admins, moderators] = await Promise.all([
-    getDocs(query(collection(db, 'users'), orderBy('lastSeenAt', 'desc'), limit(USERS_LIMIT))),
-    getDocs(collection(db, 'admins')),
-    getDocs(collection(db, 'moderators')),
+    getDocsFromServer(
+      query(collection(db, 'users'), orderBy('lastSeenAt', 'desc'), limit(USERS_LIMIT)),
+    ),
+    getDocsFromServer(collection(db, 'admins')),
+    getDocsFromServer(collection(db, 'moderators')),
   ]);
 
   const adminIds = new Set(admins.docs.map((document) => document.id));

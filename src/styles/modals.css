@@ -1059,6 +1059,16 @@
   margin-left: auto;
 }
 
+.my-reports__alert {
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.my-reports__alert .link-btn {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
 .my-reports__empty {
   padding: 24px;
   color: var(--muted);

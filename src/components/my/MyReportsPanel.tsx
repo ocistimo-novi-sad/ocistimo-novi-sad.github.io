@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, FilePlus2, Inbox, Pencil, RefreshCw, UserRound } from 'lucide-react';
+import {
+  CheckCircle2,
+  FilePlus2,
+  Inbox,
+  Pencil,
+  RefreshCw,
+  TriangleAlert,
+  UserRound,
+} from 'lucide-react';
 import { CATEGORY_MAP } from '../../config';
 import { formatRelativeTime } from '../../lib/format';
 import { isFirebaseConfigured } from '../../services/firebase';
@@ -44,6 +52,7 @@ export function MyReportsPanel() {
   const {
     auth,
     myReports,
+    myReportsError,
     reloadMyReports,
     selectReport,
     editReport,
@@ -81,6 +90,11 @@ export function MyReportsPanel() {
     selectReport(report, { source: 'my_reports' });
   };
 
+  const retry = () => {
+    setLoading(true);
+    void reloadMyReports().finally(() => setLoading(false));
+  };
+
   let body;
   if (!isFirebaseConfigured) {
     body = (
@@ -113,6 +127,20 @@ export function MyReportsPanel() {
         <Spinner size={16} />
         Učitavanje tvojih prijava…
       </div>
+    );
+  } else if (myReportsError && myReports.length === 0) {
+    // Only an empty server answer means "no reports"; a failed read says why (#199).
+    body = (
+      <EmptyState
+        icon={<TriangleAlert size={20} />}
+        title="Tvoje prijave nisu učitane"
+        description={myReportsError}
+        action={
+          <button type="button" className="btn btn--primary btn--sm" onClick={retry}>
+            <RefreshCw size={14} aria-hidden="true" /> Pokušaj ponovo
+          </button>
+        }
+      />
     );
   } else if (myReports.length === 0) {
     body = (
@@ -152,15 +180,23 @@ export function MyReportsPanel() {
           <button
             type="button"
             className="link-btn my-reports__refresh"
-            onClick={() => {
-              setLoading(true);
-              void reloadMyReports().finally(() => setLoading(false));
-            }}
+            onClick={retry}
             disabled={loading}
           >
             {loading ? <Spinner size={12} /> : <RefreshCw size={12} aria-hidden="true" />} Osveži
           </button>
         </div>
+
+        {myReportsError ? (
+          // The list holds only what got here before the read failed, so say it may be incomplete (#199).
+          <div className="form-alert my-reports__alert" role="alert">
+            <TriangleAlert size={15} aria-hidden="true" />
+            <p>Lista možda nije potpuna. {myReportsError}</p>
+            <button type="button" className="link-btn" onClick={retry} disabled={loading}>
+              Pokušaj ponovo
+            </button>
+          </div>
+        ) : null}
 
         {visible.length === 0 ? (
           <p className="my-reports__empty">Nema prijava u ovom stanju.</p>

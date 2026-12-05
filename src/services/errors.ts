@@ -26,7 +26,7 @@ const MESSAGES: Record<string, string> = {
   'permission-denied': 'Nemaš dozvolu za ovu radnju. Osveži stranicu i pokušaj ponovo.',
   unauthenticated: 'Uloguj se da nastaviš.',
   'auth/requires-recent-login': 'Uloguj se ponovo da nastaviš.',
-  unavailable: 'Baza trenutno nije dostupna. Proveri internet vezu i pokušaj ponovo.',
+  unavailable: 'Veza sa bazom je spora ili prekinuta. Proveri internet vezu i pokušaj ponovo.',
   timeout: 'Veza sa bazom je spora ili prekinuta. Proveri internet vezu i pokušaj ponovo.',
   'failed-precondition': 'Došlo je do greške na sajtu. Pokušaj ponovo kasnije.',
   'invalid-argument': 'Poslati podaci nisu ispravni.',
@@ -85,11 +85,16 @@ export const TIMEOUT_MESSAGE = MESSAGES.timeout;
 /**
  * Messages are written for the people using the site. The technical cause
  * (code and original error) goes to the console for developers.
+ * `report: false` keeps a failure nobody was shown out of Crashlytics.
  */
-export function toSerbianError(error: unknown, fallback: string): string {
+export function toSerbianError(
+  error: unknown,
+  fallback: string,
+  { report = true }: { report?: boolean } = {},
+): string {
   const code = errorCode(error);
   console.error(`[Kuka i Motika] ${code}`, error);
-  if (!EXPECTED_CODES.has(code)) reportError(error, { source: 'handled', code });
+  if (report && !EXPECTED_CODES.has(code)) reportError(error, { source: 'handled', code });
   if (error instanceof AppError) return error.message;
   if (MESSAGES[code]) return MESSAGES[code];
 
