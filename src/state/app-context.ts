@@ -136,7 +136,8 @@ export interface AppContextValue {
   myReportsError: string | null;
   /** Own reports that are not public yet, drawn as draft pins for the author. */
   myUnpublishedReports: Report[];
-  reloadMyReports: () => Promise<void>;
+  /** `background`: the automatic read at sign-in; its failure is shown but not sent to Crashlytics. */
+  reloadMyReports: (options?: { background?: boolean }) => Promise<void>;
 
   modal: ModalState;
   openModal: (modal: ModalState) => void;

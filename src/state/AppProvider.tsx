@@ -214,6 +214,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Incremented whenever the report form opens or closes, so a location reply
   // that arrives after closing cannot put a marker back on the map.
   const composeSessionRef = useRef(0);
+  const myReportsGeneration = useRef(0);
   const composeOpenRef = useRef(false);
   const positionRequestRef = useRef<Promise<PositionFix | null> | null>(null);
   const pendingIntentRef = useRef<PendingIntent | null>(null);
@@ -862,23 +863,34 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [applyReport],
   );
 
-  const reloadMyReports = useCallback(async () => {
-    if (!isFirebaseConfigured || !signedInUid) {
-      setMyReports([]);
+  const reloadMyReports = useCallback(
+    async ({ background = false }: { background?: boolean } = {}) => {
+      // Reads overlap (sign-in, opening the panel, "Osveži"): only the newest may set the list or the error.
+      const generation = ++myReportsGeneration.current;
+      if (!isFirebaseConfigured || !signedInUid) {
+        setMyReports([]);
+        setMyReportsError(null);
+        return;
+      }
       setMyReportsError(null);
-      return;
-    }
-    setMyReportsError(null);
-    try {
-      setMyReports(await withTimeout(fetchMyReports(signedInUid)));
-    } catch (error) {
-      // Not fatal: the public map still works; "Moje prijave" shows its own error.
-      setMyReportsError(toSerbianError(error, 'Tvoje prijave trenutno nisu dostupne.'));
-    }
-  }, [signedInUid]);
+      try {
+        const reports = await withTimeout(fetchMyReports(signedInUid));
+        if (generation !== myReportsGeneration.current) return;
+        setMyReports(reports);
+      } catch (error) {
+        if (generation !== myReportsGeneration.current) return;
+        // Not fatal: the public map still works; "Moje prijave" shows its own error.
+        // The background read is not reported: opening the panel reads again and reports that.
+        setMyReportsError(
+          toSerbianError(error, 'Tvoje prijave trenutno nisu dostupne.', { report: !background }),
+        );
+      }
+    },
+    [signedInUid],
+  );
 
   useEffect(() => {
-    void reloadMyReports();
+    void reloadMyReports({ background: true });
   }, [reloadMyReports]);
 
   const reloadReports = useCallback(async () => {
